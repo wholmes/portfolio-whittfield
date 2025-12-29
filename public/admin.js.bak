@@ -1,0 +1,403 @@
+const API_URL = 'http://localhost:3001/api';
+
+let currentIcons = [];
+let currentProjects = [];
+let screenshotCount = 0;
+
+// Check authentication on page load
+async function checkAuth() {
+  try {
+    const response = await fetch(`${API_URL}/check-auth`, {
+      credentials: 'include'
+    });
+    const data = await response.json();
+    
+    if (!data.authenticated) {
+      window.location.href = '/login.html';
+    }
+  } catch (error) {
+    console.error('Auth check error:', error);
+    window.location.href = '/login.html';
+  }
+}
+
+// Logout handler
+document.addEventListener('DOMContentLoaded', () => {
+  const logoutBtn = document.getElementById('logout-btn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', async () => {
+      try {
+        await fetch(`${API_URL}/logout`, {
+          method: 'POST',
+          credentials: 'include'
+        });
+        window.location.href = '/login.html';
+      } catch (error) {
+        console.error('Logout error:', error);
+      }
+    });
+  }
+  
+  // Check auth first, then load content
+  checkAuth().then(() => {
+    loadHero();
+  });
+});
+
+// Tab switching
+function switchTab(tabName) {
+  // Update tab buttons
+  document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  // Update tab content
+  document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+  document.getElementById(`${tabName}-tab`).classList.add('active');
+  
+  // Load data for the tab
+  if (tabName === 'hero') loadHero();
+  if (tabName === 'about') loadAbout();
+  if (tabName === 'contact') loadContact();
+  if (tabName === 'projects') loadProjects();
+  if (tabName === 'icons') loadIcons();
+}
+
+// ==================== HERO ====================
+
+async function loadHero() {
+  try {
+    const response = await fetch(`${API_URL}/hero`);
+    const hero = await response.json();
+    
+    document.getElementById('hero-title').value = hero.title;
+    document.getElementById('hero-subtitle').value = hero.subtitle;
+    document.getElementById('hero-description').value = hero.description;
+  } catch (error) {
+    console.error('Error loading hero:', error);
+  }
+}
+
+document.getElementById('hero-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  try {
+    const response = await fetch(`${API_URL}/hero`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: document.getElementById('hero-title').value,
+        subtitle: document.getElementById('hero-subtitle').value,
+        description: document.getElementById('hero-description').value
+      })
+    });
+    
+    if (response.ok) {
+      showSuccess('hero-success');
+    }
+  } catch (error) {
+    console.error('Error saving hero:', error);
+  }
+});
+
+// ==================== ABOUT ====================
+
+async function loadAbout() {
+  try {
+    const response = await fetch(`${API_URL}/about`);
+    const about = await response.json();
+    
+    document.getElementById('about-title').value = about.title;
+    document.getElementById('about-subtitle').value = about.subtitle;
+    document.getElementById('about-philosophy').value = about.philosophy_text;
+    document.getElementById('about-approach').value = about.approach_text;
+    document.getElementById('about-currently').value = about.currently_text;
+    document.getElementById('about-expertise').value = about.expertise.join('\n');
+  } catch (error) {
+    console.error('Error loading about:', error);
+  }
+}
+
+document.getElementById('about-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  try {
+    const expertise = document.getElementById('about-expertise').value
+      .split('\n')
+      .filter(line => line.trim());
+    
+    const response = await fetch(`${API_URL}/about`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: document.getElementById('about-title').value,
+        subtitle: document.getElementById('about-subtitle').value,
+        philosophy_text: document.getElementById('about-philosophy').value,
+        approach_text: document.getElementById('about-approach').value,
+        currently_text: document.getElementById('about-currently').value,
+        expertise: expertise
+      })
+    });
+    
+    if (response.ok) {
+      showSuccess('about-success');
+    }
+  } catch (error) {
+    console.error('Error saving about:', error);
+  }
+});
+
+// ==================== CONTACT ====================
+
+async function loadContact() {
+  try {
+    const response = await fetch(`${API_URL}/contact`);
+    const contact = await response.json();
+    
+    document.getElementById('contact-title').value = contact.title;
+    document.getElementById('contact-subtitle').value = contact.subtitle;
+    document.getElementById('contact-email').value = contact.email;
+  } catch (error) {
+    console.error('Error loading contact:', error);
+  }
+}
+
+document.getElementById('contact-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  try {
+    const response = await fetch(`${API_URL}/contact`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: document.getElementById('contact-title').value,
+        subtitle: document.getElementById('contact-subtitle').value,
+        email: document.getElementById('contact-email').value
+      })
+    });
+    
+    if (response.ok) {
+      showSuccess('contact-success');
+    }
+  } catch (error) {
+    console.error('Error saving contact:', error);
+  }
+});
+
+// ==================== PROJECTS ====================
+
+async function loadProjects() {
+  try {
+    const response = await fetch(`${API_URL}/projects`);
+    currentProjects = await response.json();
+    
+    const container = document.getElementById('projects-list');
+    container.innerHTML = currentProjects.map(project => `
+      <div class="project-item">
+        <div class="project-number">${project.project_number}</div>
+        <div class="project-info">
+          <h3>${project.title}</h3>
+          <div class="project-meta">${project.category} • ${project.year}</div>
+        </div>
+        <div class="project-actions">
+          <button class="btn" onclick="editProject(${project.id})">Edit</button>
+          <button class="btn btn-danger" onclick="deleteProject(${project.id})">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  } catch (error) {
+    console.error('Error loading projects:', error);
+  }
+}
+
+function openProjectModal(projectId = null) {
+  const modal = document.getElementById('project-modal');
+  const form = document.getElementById('project-form');
+  
+  // Load icons into dropdown
+  loadIconsDropdown();
+  
+  if (projectId) {
+    // Edit mode
+    document.getElementById('modal-title').textContent = 'Edit Project';
+    const project = currentProjects.find(p => p.id === projectId);
+    if (project) {
+      document.getElementById('project-id').value = project.id;
+      document.getElementById('project-number').value = project.project_number;
+      document.getElementById('project-title').value = project.title;
+      document.getElementById('project-category').value = project.category;
+      document.getElementById('project-year').value = project.year;
+      document.getElementById('project-description').value = project.description;
+      document.getElementById('project-full-description').value = project.full_description;
+      document.getElementById('project-icon').value = project.icon_name;
+      document.getElementById('project-technologies').value = project.technologies.join('\n');
+      document.getElementById('project-features').value = project.features.join('\n');
+      document.getElementById('project-status').value = project.status;
+      document.getElementById('project-timeline').value = project.timeline;
+      document.getElementById('project-role').value = project.role;
+      
+      // Load screenshots
+      const container = document.getElementById('screenshots-container');
+      container.innerHTML = '';
+      screenshotCount = 0;
+      project.screenshots.forEach(screenshot => {
+        addScreenshot(screenshot.screenshot_url, screenshot.caption);
+      });
+    }
+  } else {
+    // Add mode
+    document.getElementById('modal-title').textContent = 'Add Project';
+    form.reset();
+    document.getElementById('project-id').value = '';
+    document.getElementById('screenshots-container').innerHTML = '';
+    screenshotCount = 0;
+  }
+  
+  modal.classList.add('active');
+}
+
+function closeProjectModal() {
+  document.getElementById('project-modal').classList.remove('active');
+}
+
+function editProject(id) {
+  openProjectModal(id);
+}
+
+async function deleteProject(id) {
+  if (!confirm('Are you sure you want to delete this project?')) return;
+  
+  try {
+    const response = await fetch(`${API_URL}/projects/${id}`, {
+      method: 'DELETE'
+    });
+    
+    if (response.ok) {
+      loadProjects();
+    }
+  } catch (error) {
+    console.error('Error deleting project:', error);
+  }
+}
+
+function addScreenshot(url = '', caption = '') {
+  const container = document.getElementById('screenshots-container');
+  const index = screenshotCount++;
+  
+  const div = document.createElement('div');
+  div.className = 'screenshot-editor';
+  div.innerHTML = `
+    <div class="form-group">
+      <label>Screenshot URL</label>
+      <input type="text" class="screenshot-url" value="${url}" placeholder="image.jpg or placeholder-name.jpg">
+    </div>
+    <div class="form-group">
+      <label>Caption</label>
+      <textarea class="screenshot-caption" rows="2">${caption}</textarea>
+    </div>
+    <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">Remove</button>
+  `;
+  
+  container.appendChild(div);
+}
+
+document.getElementById('project-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  try {
+    const projectId = document.getElementById('project-id').value;
+    const technologies = document.getElementById('project-technologies').value
+      .split('\n')
+      .filter(line => line.trim());
+    const features = document.getElementById('project-features').value
+      .split('\n')
+      .filter(line => line.trim());
+    
+    // Collect screenshots
+    const screenshots = Array.from(document.querySelectorAll('.screenshot-editor')).map((editor, index) => ({
+      screenshot_url: editor.querySelector('.screenshot-url').value,
+      caption: editor.querySelector('.screenshot-caption').value
+    }));
+    
+    const data = {
+      project_number: document.getElementById('project-number').value,
+      title: document.getElementById('project-title').value,
+      category: document.getElementById('project-category').value,
+      year: document.getElementById('project-year').value,
+      description: document.getElementById('project-description').value,
+      full_description: document.getElementById('project-full-description').value,
+      icon_name: document.getElementById('project-icon').value,
+      technologies,
+      features,
+      status: document.getElementById('project-status').value,
+      timeline: document.getElementById('project-timeline').value,
+      role: document.getElementById('project-role').value,
+      screenshots
+    };
+    
+    const url = projectId ? `${API_URL}/projects/${projectId}` : `${API_URL}/projects`;
+    const method = projectId ? 'PUT' : 'POST';
+    
+    const response = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    
+    if (response.ok) {
+      showSuccess('project-success');
+      setTimeout(() => {
+        closeProjectModal();
+        loadProjects();
+      }, 1000);
+    }
+  } catch (error) {
+    console.error('Error saving project:', error);
+  }
+});
+
+// ==================== ICONS ====================
+
+async function loadIcons() {
+  try {
+    const response = await fetch(`${API_URL}/icons`);
+    currentIcons = await response.json();
+    
+    const container = document.getElementById('icons-grid');
+    container.innerHTML = currentIcons.map(icon => `
+      <div class="icon-item">
+        ${icon.svg_code}
+        <div class="icon-name">${icon.name}</div>
+        <div class="icon-name" style="opacity: 0.4;">${icon.category}</div>
+      </div>
+    `).join('');
+  } catch (error) {
+    console.error('Error loading icons:', error);
+  }
+}
+
+async function loadIconsDropdown() {
+  if (currentIcons.length === 0) {
+    const response = await fetch(`${API_URL}/icons`);
+    currentIcons = await response.json();
+  }
+  
+  const select = document.getElementById('project-icon');
+  select.innerHTML = currentIcons.map(icon => `
+    <option value="${icon.name}">${icon.name} (${icon.category})</option>
+  `).join('');
+}
+
+// ==================== UTILITIES ====================
+
+function showSuccess(elementId) {
+  const element = document.getElementById(elementId);
+  element.classList.add('show');
+  setTimeout(() => {
+    element.classList.remove('show');
+  }, 3000);
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  loadHero();
+});

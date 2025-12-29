@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio CMS - Admin</title>
+  <!-- SortableJS for drag and drop -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0a0a0a;
+      color: #e8e8e8;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      border-bottom: 1px solid rgba(232, 232, 232, 0.1);
+      padding-bottom: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 300;
+      margin-bottom: 0.5rem;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 300;
+      margin-bottom: 1.5rem;
+      opacity: 0.8;
+    }
+
+    .subtitle {
+      opacity: 0.5;
+      font-size: 1rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 2rem;
+      border-bottom: 1px solid rgba(232, 232, 232, 0.1);
+      margin-bottom: 3rem;
+    }
+
+    .tab {
+      padding: 1rem 0;
+      cursor: pointer;
+      opacity: 0.4;
+      transition: opacity 0.3s;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab:hover {
+      opacity: 0.7;
+    }
+
+    .tab.active {
+      opacity: 1;
+      border-bottom-color: #e8e8e8;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      opacity: 0.7;
+      font-size: 0.875rem;
+      letter-spacing: 0.05em;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 0.75rem;
+      background: rgba(232, 232, 232, 0.05);
+      border: 1px solid rgba(232, 232, 232, 0.1);
+      color: #e8e8e8;
+      font-family: inherit;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: rgba(232, 232, 232, 0.3);
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .btn {
+      padding: 0.75rem 2rem;
+      background: rgba(232, 232, 232, 0.1);
+      border: 1px solid rgba(232, 232, 232, 0.2);
+      color: #e8e8e8;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.875rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .btn:hover {
+      background: rgba(232, 232, 232, 0.15);
+      border-color: rgba(232, 232, 232, 0.4);
+    }
+
+    .btn-primary {
+      background: #e8e8e8;
+      color: #0a0a0a;
+      border-color: #e8e8e8;
+    }
+
+    .btn-primary:hover {
+      background: #ffffff;
+    }
+
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.2);
+      border-color: rgba(220, 38, 38, 0.4);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(220, 38, 38, 0.3);
+    }
+
+    .success-message {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #86efac;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .success-message.show {
+      display: block;
+    }
+
+    .projects-list {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .project-item {
+      background: rgba(232, 232, 232, 0.03);
+      border: 1px solid rgba(232, 232, 232, 0.1);
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 2rem 3rem 1fr auto;
+      gap: 1.5rem;
+      align-items: center;
+      transition: background 0.3s;
+      cursor: move;
+    }
+
+    .project-item:hover {
+      background: rgba(232, 232, 232, 0.05);
+    }
+
+    /* SortableJS classes */
+    .sortable-ghost {
+      opacity: 0.4;
+      background: rgba(232, 232, 232, 0.1);
+    }
+
+    .sortable-chosen {
+      background: rgba(232, 232, 232, 0.07);
+    }
+
+    .sortable-drag {
+      opacity: 1;
+      cursor: grabbing !important;
+    }
+
+    .drag-handle {
+      cursor: grab;
+      opacity: 0.3;
+      transition: opacity 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drag-handle:hover {
+      opacity: 0.7;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .drag-handle svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .project-number {
+      font-size: 2rem;
+      opacity: 0.3;
+    }
+
+    .project-info h3 {
+      margin-bottom: 0.25rem;
+      font-weight: 400;
+    }
+
+    .project-meta {
+      opacity: 0.5;
+      font-size: 0.875rem;
+    }
+
+    .project-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .icon-item {
+      border: 1px solid rgba(232, 232, 232, 0.1);
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .icon-item:hover {
+      border-color: rgba(232, 232, 232, 0.3);
+      background: rgba(232, 232, 232, 0.05);
+    }
+
+    .icon-item.selected {
+      border-color: #e8e8e8;
+      background: rgba(232, 232, 232, 0.1);
+    }
+
+    .icon-item svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 0.5rem;
+    }
+
+    .icon-name {
+      font-size: 0.75rem;
+      opacity: 0.6;
+    }
+
+    .list-editor {
+      border: 1px solid rgba(232, 232, 232, 0.1);
+      padding: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .list-item {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .list-item input {
+      flex: 1;
+    }
+
+    .screenshot-editor {
+      border: 1px solid rgba(232, 232, 232, 0.1);
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.95);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      overflow-y: auto;
+      padding: 2rem;
+    }
+
+    .modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: #0a0a0a;
+      border: 1px solid rgba(232, 232, 232, 0.2);
+      padding: 2rem;
+      max-width: 900px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .close-modal {
+      cursor: pointer;
+      opacity: 0.5;
+      transition: opacity 0.3s;
+      font-size: 1.5rem;
+    }
+
+    .close-modal:hover {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h1>Portfolio CMS</h1>
+          <p class="subtitle">Content Management System</p>
+        </div>
+        <button id="logout-btn" class="btn" style="width: auto; padding: 0.75rem 1.5rem;">Logout</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('hero')">Hero</div>
+      <div class="tab" onclick="switchTab('about')">About</div>
+      <div class="tab" onclick="switchTab('contact')">Contact</div>
+      <div class="tab" onclick="switchTab('projects')">Projects</div>
+      <div class="tab" onclick="switchTab('icons')">Icons</div>
+    </div>
+
+    <!-- Hero Tab -->
+    <div id="hero-tab" class="tab-content active">
+      <h2>Hero Section</h2>
+      <div id="hero-success" class="success-message">✓ Hero updated successfully</div>
+      <form id="hero-form">
+        <div class="form-group">
+          <label>Title</label>
+          <textarea id="hero-title" rows="2"></textarea>
+          <small style="opacity: 0.5;">Use \n for line breaks</small>
+        </div>
+        <div class="form-group">
+          <label>Subtitle</label>
+          <input type="text" id="hero-subtitle">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="hero-description" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </form>
+    </div>
+
+    <!-- About Tab -->
+    <div id="about-tab" class="tab-content">
+      <h2>About Modal</h2>
+      <div id="about-success" class="success-message">✓ About updated successfully</div>
+      <form id="about-form">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Title</label>
+            <input type="text" id="about-title">
+          </div>
+          <div class="form-group">
+            <label>Subtitle</label>
+            <input type="text" id="about-subtitle">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Philosophy</label>
+          <textarea id="about-philosophy" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Approach</label>
+          <textarea id="about-approach" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Currently</label>
+          <textarea id="about-currently" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Expertise (one per line)</label>
+          <textarea id="about-expertise" rows="5"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </form>
+    </div>
+
+    <!-- Contact Tab -->
+    <div id="contact-tab" class="tab-content">
+      <h2>Contact Modal</h2>
+      <div id="contact-success" class="success-message">✓ Contact updated successfully</div>
+      <form id="contact-form">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="contact-title">
+        </div>
+        <div class="form-group">
+          <label>Subtitle</label>
+          <input type="text" id="contact-subtitle">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="contact-email">
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </form>
+    </div>
+
+    <!-- Projects Tab -->
+    <div id="projects-tab" class="tab-content">
+      <h2>Projects</h2>
+      <button class="btn btn-primary" style="margin-bottom: 1rem;" onclick="openProjectModal()">+ Add New Project</button>
+      <p style="opacity: 0.5; font-size: 0.875rem; margin-bottom: 2rem;">💡 Drag and drop projects to reorder • Changes save automatically</p>
+      <div id="projects-list" class="projects-list"></div>
+    </div>
+
+    <!-- Icons Tab -->
+    <div id="icons-tab" class="tab-content">
+      <h2>Icon Library</h2>
+      <p style="opacity: 0.6; margin-bottom: 2rem;">Available icons for projects</p>
+      <div id="icons-grid" class="icon-grid"></div>
+    </div>
+  </div>
+
+  <!-- Project Modal -->
+  <div id="project-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-title">Add Project</h2>
+        <span class="close-modal" onclick="closeProjectModal()">×</span>
+      </div>
+      <div id="project-success" class="success-message">✓ Project saved successfully</div>
+      <form id="project-form">
+        <input type="hidden" id="project-id">
+        
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Project Number</label>
+            <input type="text" id="project-number" placeholder="01" required>
+          </div>
+          <div class="form-group">
+            <label>Year</label>
+            <input type="text" id="project-year" placeholder="2024" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="project-title" required>
+        </div>
+
+        <div class="form-group">
+          <label>Category</label>
+          <input type="text" id="project-category" placeholder="SaaS Platform" required>
+        </div>
+
+        <div class="form-group">
+          <label>Short Description</label>
+          <textarea id="project-description" rows="2" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Full Description</label>
+          <textarea id="project-full-description" rows="4" required></textarea>
+          <small style="display: block; margin-top: 0.5rem; opacity: 0.6; font-size: 0.875rem;">Supports Markdown formatting (bold, italic, lists, links, etc.)</small>
+        </div>
+
+        <div class="form-group">
+          <label>Icon</label>
+          <select id="project-icon" required></select>
+        </div>
+
+        <div class="form-group">
+          <label>Technologies (one per line)</label>
+          <textarea id="project-technologies" rows="4" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Features (one per line)</label>
+          <textarea id="project-features" rows="4" required></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Status</label>
+            <input type="text" id="project-status" value="In Production">
+          </div>
+          <div class="form-group">
+            <label>Timeline</label>
+            <input type="text" id="project-timeline" value="6 months">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Role</label>
+          <input type="text" id="project-role" value="Lead Developer">
+        </div>
+
+        <div class="form-group">
+          <label>Screenshots</label>
+          <div id="screenshots-container"></div>
+          <button type="button" class="btn" onclick="addScreenshot()">+ Add Screenshot</button>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+          <button type="submit" class="btn btn-primary">Save Project</button>
+          <button type="button" class="btn" onclick="closeProjectModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio CMS - Select Version</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0a0a0a;
+      color: #e8e8e8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 2rem;
+    }
+    .container {
+      text-align: center;
+      max-width: 600px;
+    }
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      font-weight: 300;
+    }
+    p {
+      opacity: 0.6;
+      margin-bottom: 3rem;
+    }
+    .links {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    a {
+      padding: 1rem 2rem;
+      background: rgba(232, 232, 232, 0.1);
+      border: 1px solid rgba(232, 232, 232, 0.2);
+      color: #e8e8e8;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    a:hover {
+      background: rgba(232, 232, 232, 0.15);
+      border-color: rgba(232, 232, 232, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Portfolio CMS</h1>
+    <p>Choose which version to view</p>
+    <div class="links">
+      <a href="/login">Admin Login</a>
+      <a href="/portfolio">Portfolio</a>
+    </div>
+    <p style="margin-top: 2rem; font-size: 0.875rem;">
+      Portfolio loads all content from database.<br>
+      Use Admin Panel to edit content.
+    </p>
+  </div>
+</body>
+</html>
