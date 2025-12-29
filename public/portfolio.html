@@ -769,6 +769,102 @@
       max-width: 1400px;
       margin: 0 auto;
       padding: 8rem 4rem;
+      position: relative;
+    }
+
+    /* Table of Contents */
+    .table-of-contents {
+      position: fixed;
+      top: 50%;
+      right: 2rem;
+      transform: translateY(-50%);
+      width: 220px;
+      max-height: 80vh;
+      overflow-y: auto;
+      z-index: 100;
+      opacity: 0.4;
+      transition: opacity 0.3s ease;
+      padding-right: 1rem;
+    }
+
+    .table-of-contents:hover {
+      opacity: 0.8;
+    }
+
+    .table-of-contents.hidden {
+      display: none;
+    }
+
+    .toc-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      margin-bottom: 1.5rem;
+      opacity: 0.5;
+      text-transform: uppercase;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 300;
+      line-height: 1.4;
+    }
+
+    .toc-item a {
+      color: inherit;
+      text-decoration: none;
+      display: block;
+      padding: 0.25rem 0;
+      transition: all 0.3s ease;
+      opacity: 0.5;
+      border-left: 2px solid transparent;
+      padding-left: 0.75rem;
+      margin-left: -0.75rem;
+    }
+
+    .toc-item a:hover {
+      opacity: 0.8;
+      padding-left: 1rem;
+    }
+
+    .toc-item.active a {
+      opacity: 1;
+      border-left-color: rgba(232, 232, 232, 0.6);
+      padding-left: 1rem;
+    }
+
+    .toc-item.toc-level-2 {
+      padding-left: 0;
+    }
+
+    .toc-item.toc-level-3 {
+      padding-left: 1rem;
+      font-size: 0.8125rem;
+      opacity: 0.7;
+    }
+
+    /* Scrollbar styling for TOC */
+    .table-of-contents::-webkit-scrollbar {
+      width: 2px;
+    }
+
+    .table-of-contents::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .table-of-contents::-webkit-scrollbar-thumb {
+      background: rgba(232, 232, 232, 0.2);
+      border-radius: 1px;
+    }
+
+    .table-of-contents::-webkit-scrollbar-thumb:hover {
+      background: rgba(232, 232, 232, 0.4);
     }
 
     .detail-header {
@@ -892,6 +988,74 @@
       margin: 8rem 0;
     }
 
+    /* Thumbnail Grid */
+    .screenshots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .screenshot-thumbnail {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(232, 232, 232, 0.1);
+      transition: all 0.3s ease;
+      background: rgba(232, 232, 232, 0.02);
+    }
+
+    .screenshot-thumbnail:hover {
+      border-color: rgba(232, 232, 232, 0.3);
+      transform: translateY(-4px);
+    }
+
+    .screenshot-thumbnail img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .screenshot-thumbnail:hover img {
+      transform: scale(1.05);
+    }
+
+    .screenshot-thumbnail-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screenshot-thumbnail:hover .screenshot-thumbnail-overlay {
+      opacity: 1;
+    }
+
+    .screenshot-thumbnail-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 1rem;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+      font-size: 0.875rem;
+      font-weight: 300;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      color: #e8e8e8;
+    }
+
+    .screenshot-thumbnail:hover .screenshot-thumbnail-caption {
+      opacity: 1;
+    }
+
+    /* Legacy support - keep for backwards compatibility */
     .screenshot-item {
       margin-bottom: 6rem;
     }
@@ -920,6 +1084,141 @@
       opacity: 0.5;
       max-width: 48rem;
       letter-spacing: 0.02em;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.98);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .lightbox.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .lightbox-backdrop {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+    }
+
+    .lightbox-content {
+      position: relative;
+      max-width: 95vw;
+      max-height: 95vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1001;
+    }
+
+    .lightbox-image {
+      max-width: 100%;
+      max-height: 95vh;
+      object-fit: contain;
+      border: 1px solid rgba(232, 232, 232, 0.1);
+    }
+
+    .lightbox-caption {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1rem;
+      font-weight: 300;
+      opacity: 0.7;
+      text-align: center;
+      max-width: 80%;
+      padding: 1rem 2rem;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(232, 232, 232, 0.1);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 2rem;
+      right: 2rem;
+      width: 3rem;
+      height: 3rem;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(232, 232, 232, 0.2);
+      color: #e8e8e8;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      z-index: 1002;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(0, 0, 0, 0.8);
+      border-color: rgba(232, 232, 232, 0.4);
+    }
+
+    .lightbox-close svg {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3rem;
+      height: 3rem;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(232, 232, 232, 0.2);
+      color: #e8e8e8;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      z-index: 1002;
+      opacity: 0.6;
+    }
+
+    .lightbox-nav:hover {
+      opacity: 1;
+      background: rgba(0, 0, 0, 0.8);
+      border-color: rgba(232, 232, 232, 0.4);
+    }
+
+    .lightbox-nav.prev {
+      left: 2rem;
+    }
+
+    .lightbox-nav.next {
+      right: 2rem;
+    }
+
+    .lightbox-nav:disabled {
+      opacity: 0.2;
+      cursor: not-allowed;
+    }
+
+    .lightbox-nav svg {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+
+    .lightbox-counter {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      font-size: 0.875rem;
+      font-weight: 300;
+      opacity: 0.5;
+      z-index: 1002;
     }
 
     .detail-grid {
@@ -1484,6 +1783,10 @@
         padding: 4rem 2rem;
       }
 
+      .table-of-contents {
+        display: none;
+      }
+
       .detail-header {
         margin-bottom: 3rem;
       }
@@ -1517,12 +1820,42 @@
         margin: 4rem 0;
       }
 
+      .screenshots-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+      }
+
       .screenshot-item {
         margin-bottom: 4rem;
       }
 
       .screenshot-caption {
         font-size: 0.875rem;
+      }
+
+      .lightbox-nav {
+        width: 2.5rem;
+        height: 2.5rem;
+      }
+
+      .lightbox-nav.prev {
+        left: 1rem;
+      }
+
+      .lightbox-nav.next {
+        right: 1rem;
+      }
+
+      .lightbox-close {
+        top: 1rem;
+        right: 1rem;
+        width: 2.5rem;
+        height: 2.5rem;
+      }
+
+      .lightbox-counter {
+        top: 1rem;
+        left: 1rem;
       }
 
       .detail-grid {
@@ -1871,9 +2204,40 @@
         </svg>
       </button>
 
+      <div class="table-of-contents hidden" id="tableOfContents">
+        <div class="toc-label">CONTENTS</div>
+        <ul class="toc-list" id="tocList"></ul>
+      </div>
+
       <div class="detail-content" id="detailContent">
         <!-- Content will be populated by JavaScript -->
       </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+    <div class="lightbox-content">
+      <div class="lightbox-counter" id="lightboxCounter"></div>
+      <button class="lightbox-close" id="lightboxClose">
+        <svg viewBox="0 0 40 40">
+          <line x1="10" y1="10" x2="30" y2="30" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="30" y1="10" x2="10" y2="30" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
+      <button class="lightbox-nav prev" id="lightboxPrev">
+        <svg viewBox="0 0 40 40">
+          <polyline points="25,10 15,20 25,30" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
+      <img class="lightbox-image" id="lightboxImage" alt="">
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+      <button class="lightbox-nav next" id="lightboxNext">
+        <svg viewBox="0 0 40 40">
+          <polyline points="15,10 25,20 15,30" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
     </div>
   </div>
 
@@ -2203,23 +2567,35 @@
           <div class="detail-year">${selectedProject.year}</div>
         </div>
 
-        <div class="detail-intro">
+        <div class="detail-intro" id="section-intro">
           <div class="detail-category">${selectedProject.category}</div>
           <h2 class="detail-title">${selectedProject.title}</h2>
           <div class="detail-description">${typeof marked !== 'undefined' ? marked.parse(selectedProject.fullDescription || '') : selectedProject.fullDescription}</div>
         </div>
 
-        <div class="screenshots-section">
-          ${selectedProject.screenshots.map(screenshot => `
-            <div class="screenshot-item">
-              <img src="${screenshot.url}" alt="${screenshot.caption}" class="screenshot-image">
-              <p class="screenshot-caption">${screenshot.caption}</p>
-            </div>
-          `).join('')}
+        ${selectedProject.screenshots && selectedProject.screenshots.length > 0 ? `
+        <div class="screenshots-section" id="section-screenshots">
+          <h3 class="detail-section-title" style="margin-bottom: 2rem;">SCREENSHOTS</h3>
+          <div class="screenshots-grid">
+            ${selectedProject.screenshots.map((screenshot, idx) => `
+              <div class="screenshot-thumbnail" data-index="${idx}" data-image="${screenshot.url}" data-caption="${screenshot.caption || ''}">
+                <img src="${screenshot.url}" alt="${screenshot.caption || ''}" loading="lazy">
+                <div class="screenshot-thumbnail-overlay">
+                  <svg viewBox="0 0 40 40" style="width: 2rem; height: 2rem; opacity: 0.8;">
+                    <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <line x1="20" y1="12" x2="20" y2="28" stroke="currentColor" stroke-width="1.5"/>
+                    <line x1="12" y1="20" x2="28" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
+                </div>
+                ${screenshot.caption ? `<div class="screenshot-thumbnail-caption">${screenshot.caption}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
         </div>
+        ` : ''}
 
-        <div class="detail-grid">
-          <div>
+        <div class="detail-grid" id="section-details">
+          <div id="section-technologies">
             <h3 class="detail-section-title">TECHNOLOGIES</h3>
             <div class="detail-list">
               ${selectedProject.technologies.map(tech => `
@@ -2228,7 +2604,7 @@
             </div>
           </div>
 
-          <div>
+          <div id="section-features">
             <h3 class="detail-section-title">KEY FEATURES</h3>
             <div class="detail-list">
               ${selectedProject.features.map(feature => `
@@ -2279,6 +2655,9 @@
       // Add navigation handlers
       document.getElementById('prevButton').addEventListener('click', navigatePrev);
       document.getElementById('nextButton').addEventListener('click', navigateNext);
+
+      // Generate Table of Contents
+      setTimeout(() => generateTableOfContents(), 100);
     }
 
     // Close project detail
@@ -2293,6 +2672,158 @@
       // Show navigation again
       nav.classList.remove('nav-hidden-detail');
       nav.classList.add('nav-visible');
+
+      // Hide TOC when closing project
+      const toc = document.getElementById('tableOfContents');
+      if (toc) toc.classList.add('hidden');
+    }
+
+    // Table of Contents functionality
+    function generateTableOfContents() {
+      const toc = document.getElementById('tableOfContents');
+      const tocList = document.getElementById('tocList');
+      if (!toc || !tocList) return;
+
+      // Find all sections with IDs and headings
+      const sections = [];
+      
+      // Check for predefined sections
+      const sectionIds = ['section-intro', 'section-screenshots', 'section-technologies', 'section-features'];
+      const sectionLabels = {
+        'section-intro': 'Description',
+        'section-screenshots': 'Screenshots',
+        'section-technologies': 'Technologies',
+        'section-features': 'Features'
+      };
+
+      sectionIds.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) {
+          sections.push({
+            id: id,
+            label: sectionLabels[id] || id.replace('section-', ''),
+            element: element,
+            level: 2
+          });
+        }
+      });
+
+      // Also find any h2, h3 headings in the description (from Markdown)
+      const description = document.querySelector('.detail-description');
+      if (description) {
+        const headings = description.querySelectorAll('h2, h3');
+        headings.forEach((heading, index) => {
+          const id = heading.id || `heading-${index}`;
+          if (!heading.id) {
+            heading.id = id;
+          }
+          sections.push({
+            id: id,
+            label: heading.textContent.trim(),
+            element: heading,
+            level: heading.tagName === 'H2' ? 2 : 3
+          });
+        });
+      }
+
+      // Only show TOC if there are 2+ sections
+      if (sections.length < 2) {
+        toc.classList.add('hidden');
+        return;
+      }
+
+      // Generate TOC list
+      tocList.innerHTML = sections.map(section => `
+        <li class="toc-item toc-level-${section.level}">
+          <a href="#${section.id}" data-section="${section.id}">${section.label}</a>
+        </li>
+      `).join('');
+
+      // Show TOC
+      toc.classList.remove('hidden');
+
+      // Add click handlers for smooth scrolling
+      tocList.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const sectionId = link.getAttribute('data-section');
+          const targetElement = document.getElementById(sectionId);
+          if (targetElement) {
+            const detailContent = document.getElementById('detailContent');
+            const offset = 100; // Offset from top
+            const targetPosition = targetElement.offsetTop - detailContent.offsetTop - offset;
+            
+            detailContent.scrollTo({
+              top: Math.max(0, targetPosition),
+              behavior: 'smooth'
+            });
+
+            // Update active state
+            updateActiveTOCItem(sectionId);
+          }
+        });
+      });
+
+      // Initialize scrollspy
+      initScrollspy(sections);
+    }
+
+    function initScrollspy(sections) {
+      const detailContent = document.getElementById('detailContent');
+      if (!detailContent) return;
+
+      let ticking = false;
+
+      function updateScrollspy() {
+        if (ticking) return;
+        ticking = true;
+
+        requestAnimationFrame(() => {
+          const scrollTop = detailContent.scrollTop;
+          const offset = 200; // Offset for when section is considered "active"
+
+          // Find the current active section
+          let activeSection = null;
+          for (let i = sections.length - 1; i >= 0; i--) {
+            const section = sections[i];
+            const element = section.element;
+            const elementTop = element.offsetTop - detailContent.offsetTop;
+            
+            if (scrollTop + offset >= elementTop) {
+              activeSection = section.id;
+              break;
+            }
+          }
+
+          // If scrolled to top, make first section active
+          if (scrollTop < 100 && sections.length > 0) {
+            activeSection = sections[0].id;
+          }
+
+          if (activeSection) {
+            updateActiveTOCItem(activeSection);
+          }
+
+          ticking = false;
+        });
+      }
+
+      detailContent.addEventListener('scroll', updateScrollspy);
+      updateScrollspy(); // Initial check
+    }
+
+    function updateActiveTOCItem(activeId) {
+      const tocList = document.getElementById('tocList');
+      if (!tocList) return;
+
+      tocList.querySelectorAll('.toc-item').forEach(item => {
+        const link = item.querySelector('a');
+        if (link && link.getAttribute('data-section') === activeId) {
+          item.classList.add('active');
+        } else {
+          item.classList.remove('active');
+        }
+      });
     }
 
     // Navigate to previous project
@@ -2329,6 +2860,90 @@
 
     // Event listeners
     closeButton.addEventListener('click', closeProject);
+
+    // Lightbox functionality
+    let currentLightboxImages = [];
+    let currentLightboxIndex = 0;
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImage = document.getElementById('lightboxImage');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const lightboxCounter = document.getElementById('lightboxCounter');
+    const lightboxClose = document.getElementById('lightboxClose');
+    const lightboxBackdrop = document.getElementById('lightboxBackdrop');
+    const lightboxPrev = document.getElementById('lightboxPrev');
+    const lightboxNext = document.getElementById('lightboxNext');
+
+    function openLightbox(images, startIndex = 0) {
+      currentLightboxImages = images;
+      currentLightboxIndex = startIndex;
+      updateLightbox();
+      lightbox.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function updateLightbox() {
+      if (currentLightboxImages.length === 0) return;
+      
+      const currentImage = currentLightboxImages[currentLightboxIndex];
+      lightboxImage.src = currentImage.url;
+      lightboxImage.alt = currentImage.caption || '';
+      lightboxCaption.textContent = currentImage.caption || '';
+      lightboxCounter.textContent = `${currentLightboxIndex + 1} / ${currentLightboxImages.length}`;
+      
+      lightboxPrev.disabled = currentLightboxIndex === 0;
+      lightboxNext.disabled = currentLightboxIndex === currentLightboxImages.length - 1;
+    }
+
+    function showNextImage() {
+      if (currentLightboxIndex < currentLightboxImages.length - 1) {
+        currentLightboxIndex++;
+        updateLightbox();
+      }
+    }
+
+    function showPrevImage() {
+      if (currentLightboxIndex > 0) {
+        currentLightboxIndex--;
+        updateLightbox();
+      }
+    }
+
+    // Lightbox event listeners
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightboxBackdrop.addEventListener('click', closeLightbox);
+    lightboxPrev.addEventListener('click', showPrevImage);
+    lightboxNext.addEventListener('click', showNextImage);
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('active')) return;
+      
+      if (e.key === 'Escape') {
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft') {
+        showPrevImage();
+      } else if (e.key === 'ArrowRight') {
+        showNextImage();
+      }
+    });
+
+    // Initialize lightbox on thumbnail clicks (delegated event listener)
+    document.addEventListener('click', (e) => {
+      const thumbnail = e.target.closest('.screenshot-thumbnail');
+      if (thumbnail) {
+        const index = parseInt(thumbnail.dataset.index);
+        const screenshots = Array.from(document.querySelectorAll('.screenshot-thumbnail')).map(thumb => ({
+          url: thumb.dataset.image,
+          caption: thumb.dataset.caption
+        }));
+        openLightbox(screenshots, index);
+      }
+    });
 
     // Modal handlers
     const aboutModal = document.getElementById('aboutModal');
