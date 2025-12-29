@@ -2749,17 +2749,25 @@
           const sectionId = link.getAttribute('data-section');
           const targetElement = document.getElementById(sectionId);
           if (targetElement) {
-            const detailContent = document.getElementById('detailContent');
-            const offset = 100; // Offset from top
-            const targetPosition = targetElement.offsetTop - detailContent.offsetTop - offset;
+            const detailPage = document.querySelector('.detail-page');
+            if (!detailPage) return;
             
-            detailContent.scrollTo({
+            const offset = 150; // Offset from top
+            // Calculate position using getBoundingClientRect for accuracy
+            const pageRect = detailPage.getBoundingClientRect();
+            const targetRect = targetElement.getBoundingClientRect();
+            const currentScrollTop = detailPage.scrollTop;
+            const targetPosition = currentScrollTop + targetRect.top - pageRect.top - offset;
+            
+            detailPage.scrollTo({
               top: Math.max(0, targetPosition),
               behavior: 'smooth'
             });
 
-            // Update active state
-            updateActiveTOCItem(sectionId);
+            // Update active state after a short delay
+            setTimeout(() => {
+              updateActiveTOCItem(sectionId);
+            }, 300);
           }
         });
       });
@@ -2769,8 +2777,8 @@
     }
 
     function initScrollspy(sections) {
-      const detailContent = document.getElementById('detailContent');
-      if (!detailContent) return;
+      const detailPage = document.querySelector('.detail-page');
+      if (!detailPage) return;
 
       let ticking = false;
 
@@ -2779,24 +2787,27 @@
         ticking = true;
 
         requestAnimationFrame(() => {
-          const scrollTop = detailContent.scrollTop;
-          const offset = 200; // Offset for when section is considered "active"
+          const scrollTop = detailPage.scrollTop;
+          const viewportOffset = 250; // Offset for when section is considered "active"
+          const pageRect = detailPage.getBoundingClientRect();
 
           // Find the current active section
           let activeSection = null;
+          
           for (let i = sections.length - 1; i >= 0; i--) {
             const section = sections[i];
             const element = section.element;
-            const elementTop = element.offsetTop - detailContent.offsetTop;
+            const elementRect = element.getBoundingClientRect();
             
-            if (scrollTop + offset >= elementTop) {
+            // Check if element is in viewport with offset
+            if (elementRect.top <= pageRect.top + viewportOffset) {
               activeSection = section.id;
               break;
             }
           }
 
           // If scrolled to top, make first section active
-          if (scrollTop < 100 && sections.length > 0) {
+          if (scrollTop < 150 && sections.length > 0) {
             activeSection = sections[0].id;
           }
 
@@ -2808,8 +2819,15 @@
         });
       }
 
-      detailContent.addEventListener('scroll', updateScrollspy);
+      detailPage.addEventListener('scroll', updateScrollspy, { passive: true });
       updateScrollspy(); // Initial check
+      
+      // Also check on window resize
+      let resizeTimeout;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(updateScrollspy, 100);
+      });
     }
 
     function updateActiveTOCItem(activeId) {
