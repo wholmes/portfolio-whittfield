@@ -62,13 +62,20 @@ S3_BUCKET_NAME=amazon-s3-screenshot
 
 ## Step 3: Configure S3 Bucket Permissions
 
-Your bucket needs to allow public read access for images:
+Your bucket needs to allow public read access for images. **Important**: Newer S3 buckets have ACLs disabled by default, so we use bucket policies instead.
 
 1. Go back to your S3 bucket: https://s3.console.aws.amazon.com/
 2. Click on `amazon-s3-screenshot`
 3. Click the **"Permissions"** tab
-4. Scroll to **"Bucket policy"**
-5. Click **"Edit"** and paste this (replace `amazon-s3-screenshot` if your bucket name is different):
+
+4. **First, configure Block Public Access:**
+   - Click **"Edit"** under "Block public access"
+   - Uncheck **"Block all public access"** (or configure more granularly)
+   - Click **"Save changes"** and confirm
+
+5. **Then, add Bucket Policy:**
+   - Scroll to **"Bucket policy"**
+   - Click **"Edit"** and paste this (replace `amazon-s3-screenshot` with your bucket name):
 
 ```json
 {
@@ -87,10 +94,7 @@ Your bucket needs to allow public read access for images:
 
 6. Click **"Save changes"**
 
-7. Also check **"Block public access"** settings:
-   - Click **"Edit"** under "Block public access"
-   - Uncheck **"Block all public access"** (or configure more granularly)
-   - Click **"Save changes"**
+**Note**: The upload code doesn't use ACLs (which are disabled by default). The bucket policy handles public access.
 
 ## Step 4: Test It!
 

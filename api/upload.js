@@ -114,12 +114,12 @@ async function uploadImage(req, res) {
         const s3Key = `uploads/${filename}`;
         
         // Upload to S3
+        // Note: ACL is not used - bucket policy handles public access
         const command = new PutObjectCommand({
           Bucket: s3Bucket,
           Key: s3Key,
           Body: file.data,
-          ContentType: file.contentType,
-          ACL: 'public-read' // Make file publicly accessible
+          ContentType: file.contentType
         });
 
         await s3Client.send(command);
