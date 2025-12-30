@@ -313,8 +313,15 @@ function addScreenshot(url = '', caption = '') {
   div.className = 'screenshot-editor';
   div.innerHTML = `
     <div class="form-group">
-      <label>Screenshot URL</label>
-      <input type="text" class="screenshot-url" value="${url}" placeholder="image.jpg or placeholder-name.jpg">
+      <label>Upload Image or Enter URL</label>
+      <div style="display: flex; gap: 1rem; align-items: flex-start;">
+        <div style="flex: 1;">
+          <input type="file" class="screenshot-file" accept="image/jpeg,image/jpg,image/png,image/svg+xml" style="margin-bottom: 0.5rem;">
+          <input type="text" class="screenshot-url" value="${url}" placeholder="Or enter image URL (e.g., image.jpg)">
+        </div>
+        <div class="screenshot-preview" style="width: 100px; height: 100px; border: 1px solid #ddd; display: ${url ? 'block' : 'none'}; background-size: cover; background-position: center; background-image: url('${url}'); border-radius: 4px;"></div>
+      </div>
+      <div class="upload-status" style="margin-top: 0.5rem; font-size: 0.875rem; color: #666;"></div>
     </div>
     <div class="form-group">
       <label>Caption</label>
@@ -324,6 +331,78 @@ function addScreenshot(url = '', caption = '') {
   `;
   
   container.appendChild(div);
+  
+  // Set up file upload handler
+  const fileInput = div.querySelector('.screenshot-file');
+  const urlInput = div.querySelector('.screenshot-url');
+  const preview = div.querySelector('.screenshot-preview');
+  const status = div.querySelector('.upload-status');
+  
+  fileInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/svg+xml'];
+    if (!allowedTypes.includes(file.type)) {
+      status.textContent = 'Error: Only JPG, PNG, and SVG files are allowed.';
+      status.style.color = '#d32f2f';
+      return;
+    }
+    
+    // Validate file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      status.textContent = 'Error: File size must be less than 10MB.';
+      status.style.color = '#d32f2f';
+      return;
+    }
+    
+    status.textContent = 'Uploading...';
+    status.style.color = '#666';
+    
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      
+      const token = localStorage.getItem('auth_token');
+      const response = await fetch(`${API_URL}/upload`, {
+        method: 'POST',
+        headers: {
+          'Authorization': token ? `Bearer ${token}` : ''
+        },
+        body: formData
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok && data.success) {
+        urlInput.value = data.url;
+        preview.style.backgroundImage = `url(${data.url})`;
+        preview.style.display = 'block';
+        status.textContent = 'Upload successful!';
+        status.style.color = '#2e7d32';
+        fileInput.value = ''; // Clear file input
+      } else {
+        status.textContent = `Error: ${data.error || 'Upload failed'}`;
+        status.style.color = '#d32f2f';
+      }
+    } catch (error) {
+      console.error('Upload error:', error);
+      status.textContent = 'Error: Failed to upload image.';
+      status.style.color = '#d32f2f';
+    }
+  });
+  
+  // Update preview when URL changes
+  urlInput.addEventListener('input', (e) => {
+    const url = e.target.value.trim();
+    if (url) {
+      preview.style.backgroundImage = `url(${url})`;
+      preview.style.display = 'block';
+    } else {
+      preview.style.display = 'none';
+    }
+  });
 }
 
 document.getElementById('project-form').addEventListener('submit', async (e) => {

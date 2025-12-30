@@ -904,12 +904,53 @@
       font-family: 'Playfair Display', serif;
     }
 
+    .detail-description-wrapper {
+      position: relative;
+    }
+
     .detail-description {
       font-size: 1.5rem;
       font-weight: 300;
       line-height: 1.6;
       max-width: 64rem;
       opacity: 0.7;
+      position: relative;
+      overflow: hidden;
+      transition: max-height 0.6s ease, mask-image 0.6s ease, -webkit-mask-image 0.6s ease;
+    }
+
+    .detail-description.collapsed {
+      max-height: 12rem;
+      mask-image: linear-gradient(to bottom, black 0%, black 70%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, black 0%, black 70%, transparent 100%);
+    }
+
+    .detail-description.expanded {
+      mask-image: linear-gradient(to bottom, black 0%, black 100%);
+      -webkit-mask-image: linear-gradient(to bottom, black 0%, black 100%);
+    }
+
+    .detail-description-toggle {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: 1.5rem;
+      font-weight: 300;
+      opacity: 0.7;
+      color: #e8e8e8;
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity 0.3s ease;
+      border-bottom: 1px solid rgba(232, 232, 232, 0.2);
+      padding-bottom: 0.25rem;
+    }
+
+    .detail-description-toggle:hover {
+      opacity: 1;
+      border-bottom-color: rgba(232, 232, 232, 0.4);
+    }
+
+    .detail-description-toggle.hidden {
+      display: none;
     }
 
     /* Markdown styling within detail description */
@@ -945,9 +986,21 @@
     .detail-description h2,
     .detail-description h3 {
       font-weight: 400;
-      margin-top: 2rem;
       margin-bottom: 1rem;
       opacity: 0.9;
+    }
+
+    .detail-description h1 {
+      margin-top: 3rem;
+    }
+
+    .detail-description h2 {
+      margin-top: 4rem;
+    }
+
+    .detail-description h3 {
+      margin-top: 2.5rem;
+      margin-bottom: 0.75rem;
     }
 
     .detail-description h1:first-child,
@@ -1247,6 +1300,37 @@
       opacity: 0.7;
       padding-bottom: 1rem;
       border-bottom: 1px solid rgba(232, 232, 232, 0.05);
+    }
+
+    .detail-list-item.hidden-item {
+      display: none;
+    }
+
+    .detail-list-show-more {
+      display: inline-block;
+      font-size: 1.25rem;
+      font-weight: 300;
+      opacity: 0.7;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(232, 232, 232, 0.05);
+      color: #e8e8e8;
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity 0.3s ease;
+      margin: 0;
+      background: none;
+      border: none;
+      border-bottom: 1px solid rgba(232, 232, 232, 0.05);
+      text-align: left;
+      width: 100%;
+    }
+
+    .detail-list-show-more:hover {
+      opacity: 1;
+    }
+
+    .detail-list-show-more.hidden {
+      display: none;
     }
 
     .detail-icon-display {
@@ -2486,6 +2570,9 @@
         console.log('✅ Hero, About, and Contact content loaded');
         renderProjects();
         
+        // Check URL and open project if present
+        checkUrlAndOpenProject();
+        
       } catch (error) {
         console.error('❌ Error loading portfolio content:', error);
         document.getElementById('projectsList').innerHTML = `
@@ -2496,6 +2583,48 @@
         `;
       }
     }
+
+    // Check URL and open project if it matches a project URL
+    function checkUrlAndOpenProject() {
+      const path = window.location.pathname;
+      const projectMatch = path.match(/\/portfolio\/project\/(\d+)-/);
+      
+      if (projectMatch && projects.length > 0) {
+        const projectNum = projectMatch[1];
+        const projectIndex = projects.findIndex(p => p.num === projectNum);
+        
+        if (projectIndex !== -1) {
+          // Small delay to ensure DOM is ready
+          setTimeout(() => {
+            openProject(projectIndex);
+          }, 100);
+        }
+      }
+    }
+
+    // Handle browser back/forward buttons
+    window.addEventListener('popstate', (e) => {
+      const path = window.location.pathname;
+      const isProjectPage = path.match(/\/portfolio\/project\//);
+      
+      if (isProjectPage) {
+        // Opening a project from URL
+        checkUrlAndOpenProject();
+      } else {
+        // Going back to portfolio
+        if (selectedProject) {
+          // Close without updating URL (since popstate already changed it)
+          endProjectTracking();
+          selectedProject = null;
+          slidingContainer.classList.remove('detail-open');
+          document.body.style.overflow = '';
+          nav.classList.remove('nav-hidden-detail');
+          nav.classList.add('nav-visible');
+          const toc = document.getElementById('tableOfContents');
+          if (toc) toc.classList.add('hidden');
+        }
+      }
+    });
     // State
     let selectedProject = null;
     let scrollY = 0;
@@ -2553,6 +2682,11 @@
       // Start tracking project view time
       startProjectTracking(selectedProject);
       
+      // Update URL without page reload
+      const projectSlug = selectedProject.title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+      const projectUrl = `/portfolio/project/${selectedProject.num}-${projectSlug}`;
+      window.history.pushState({ projectIndex: index, projectNum: selectedProject.num }, '', projectUrl);
+      
       slidingContainer.classList.add('detail-open');
       document.body.style.overflow = 'hidden';
       
@@ -2570,7 +2704,10 @@
         <div class="detail-intro" id="section-intro">
           <div class="detail-category">${selectedProject.category}</div>
           <h2 class="detail-title">${selectedProject.title}</h2>
-          <div class="detail-description">${typeof marked !== 'undefined' ? marked.parse(selectedProject.fullDescription || '') : selectedProject.fullDescription}</div>
+          <div class="detail-description-wrapper">
+            <div class="detail-description collapsed" id="projectDescription">${typeof marked !== 'undefined' ? marked.parse(selectedProject.fullDescription || '') : selectedProject.fullDescription}</div>
+            <a href="#" class="detail-description-toggle" id="descriptionToggle">Show more ...</a>
+          </div>
         </div>
 
         ${selectedProject.screenshots && selectedProject.screenshots.length > 0 ? `
@@ -2597,19 +2734,25 @@
         <div class="detail-grid" id="section-details">
           <div id="section-technologies">
             <h3 class="detail-section-title">TECHNOLOGIES</h3>
-            <div class="detail-list">
-              ${selectedProject.technologies.map(tech => `
-                <div class="detail-list-item">${tech}</div>
+            <div class="detail-list" data-list-type="technologies">
+              ${selectedProject.technologies.map((tech, idx) => `
+                <div class="detail-list-item ${idx >= 10 ? 'hidden-item' : ''}" data-index="${idx}">${tech}</div>
               `).join('')}
+              ${selectedProject.technologies.length > 10 ? `
+                <button class="detail-list-show-more" data-list-type="technologies">Show more ...</button>
+              ` : ''}
             </div>
           </div>
 
           <div id="section-features">
             <h3 class="detail-section-title">KEY FEATURES</h3>
-            <div class="detail-list">
-              ${selectedProject.features.map(feature => `
-                <div class="detail-list-item">${feature}</div>
+            <div class="detail-list" data-list-type="features">
+              ${selectedProject.features.map((feature, idx) => `
+                <div class="detail-list-item ${idx >= 10 ? 'hidden-item' : ''}" data-index="${idx}">${feature}</div>
               `).join('')}
+              ${selectedProject.features.length > 10 ? `
+                <button class="detail-list-show-more" data-list-type="features">Show more ...</button>
+              ` : ''}
             </div>
           </div>
         </div>
@@ -2656,8 +2799,139 @@
       document.getElementById('prevButton').addEventListener('click', navigatePrev);
       document.getElementById('nextButton').addEventListener('click', navigateNext);
 
+      // Initialize show more functionality for Technologies and Features
+      initShowMoreLists();
+
+      // Initialize description expand/collapse
+      initDescriptionToggle();
+
       // Generate Table of Contents
       setTimeout(() => generateTableOfContents(), 100);
+    }
+
+    // Description expand/collapse functionality
+    function initDescriptionToggle() {
+      const description = document.getElementById('projectDescription');
+      const toggle = document.getElementById('descriptionToggle');
+      
+      if (!description || !toggle) return;
+
+      // Check if description needs collapsing (if it's taller than max-height)
+      const checkIfNeedsToggle = () => {
+        // Temporarily remove collapsed class to measure full height
+        description.classList.remove('collapsed');
+        const fullHeight = description.scrollHeight;
+        description.classList.add('collapsed');
+        const collapsedHeight = 192; // 12rem = 192px
+        
+        if (fullHeight <= collapsedHeight) {
+          // Description is short enough, hide toggle
+          toggle.classList.add('hidden');
+          description.classList.remove('collapsed');
+        } else {
+          // Description is long, show toggle
+          toggle.classList.remove('hidden');
+        }
+      };
+
+      // Check on load
+      setTimeout(checkIfNeedsToggle, 100);
+
+      // Toggle expand/collapse with smooth animation
+      toggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        if (description.classList.contains('collapsed')) {
+          // Expanding: measure full height first
+          description.style.maxHeight = 'none';
+          const fullHeight = description.scrollHeight;
+          description.style.maxHeight = '12rem';
+          
+          // Force reflow
+          description.offsetHeight;
+          
+          // Animate to full height
+          description.classList.remove('collapsed');
+          description.classList.add('expanded');
+          description.style.maxHeight = fullHeight + 'px';
+          
+          toggle.textContent = 'Show less ...';
+          
+          // Remove max-height after animation completes
+          setTimeout(() => {
+            if (description.classList.contains('expanded')) {
+              description.style.maxHeight = 'none';
+            }
+          }, 600);
+        } else {
+          // Collapsing: get current height
+          const currentHeight = description.scrollHeight;
+          description.style.maxHeight = currentHeight + 'px';
+          
+          // Force reflow
+          description.offsetHeight;
+          
+          // Animate to collapsed height
+          description.classList.remove('expanded');
+          description.classList.add('collapsed');
+          description.style.maxHeight = '12rem';
+          
+          toggle.textContent = 'Show more ...';
+          
+          // Clean up after animation
+          setTimeout(() => {
+            if (description.classList.contains('collapsed')) {
+              description.style.maxHeight = '12rem';
+            }
+          }, 600);
+        }
+      });
+    }
+
+    // Show More functionality for Technologies and Features lists
+    function initShowMoreLists() {
+      const showMoreButtons = document.querySelectorAll('.detail-list-show-more');
+      
+      showMoreButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          const listType = button.getAttribute('data-list-type');
+          const clickedList = document.querySelector(`.detail-list[data-list-type="${listType}"]`);
+          
+          if (!clickedList) return;
+          
+          // Show all hidden items in the clicked list
+          const hiddenItems = clickedList.querySelectorAll('.detail-list-item.hidden-item');
+          hiddenItems.forEach(item => {
+            item.classList.remove('hidden-item');
+          });
+          
+          // Also show items from the other column if it has more items
+          const otherListType = listType === 'technologies' ? 'features' : 'technologies';
+          const otherList = document.querySelector(`.detail-list[data-list-type="${otherListType}"]`);
+          
+          if (otherList) {
+            const otherHiddenItems = otherList.querySelectorAll('.detail-list-item.hidden-item');
+            if (otherHiddenItems.length > 0) {
+              // Show the same number of items from the other list, or all if less
+              const itemsToShow = Math.min(hiddenItems.length, otherHiddenItems.length);
+              for (let i = 0; i < itemsToShow; i++) {
+                otherHiddenItems[i].classList.remove('hidden-item');
+              }
+            }
+          }
+          
+          // Hide both show more buttons if all items are now visible
+          const allButtons = document.querySelectorAll('.detail-list-show-more');
+          allButtons.forEach(btn => {
+            const btnListType = btn.getAttribute('data-list-type');
+            const btnList = document.querySelector(`.detail-list[data-list-type="${btnListType}"]`);
+            const remainingHidden = btnList.querySelectorAll('.detail-list-item.hidden-item');
+            if (remainingHidden.length === 0) {
+              btn.classList.add('hidden');
+            }
+          });
+        });
+      });
     }
 
     // Close project detail
@@ -2676,6 +2950,9 @@
       // Hide TOC when closing project
       const toc = document.getElementById('tableOfContents');
       if (toc) toc.classList.add('hidden');
+
+      // Update URL back to portfolio
+      window.history.pushState({ view: 'portfolio' }, '', '/portfolio');
     }
 
     // Table of Contents functionality
@@ -2687,8 +2964,6 @@
       // Find all sections with IDs and headings
       const sections = [];
       
-      // Check for predefined sections
-      const sectionIds = ['section-intro', 'section-screenshots', 'section-technologies', 'section-features'];
       const sectionLabels = {
         'section-intro': 'Description',
         'section-screenshots': 'Screenshots',
@@ -2696,7 +2971,9 @@
         'section-features': 'Features'
       };
 
-      sectionIds.forEach(id => {
+      // First, add Description and Features
+      const firstSections = ['section-intro', 'section-features'];
+      firstSections.forEach(id => {
         const element = document.getElementById(id);
         if (element) {
           sections.push({
@@ -2708,7 +2985,7 @@
         }
       });
 
-      // Also find any h2, h3 headings in the description (from Markdown)
+      // Then find any h2, h3 headings in the description (from Markdown)
       const description = document.querySelector('.detail-description');
       if (description) {
         const headings = description.querySelectorAll('h2, h3');
@@ -2726,6 +3003,24 @@
         });
       }
 
+      // Finally, add Screenshots and Technologies at the end
+      const lastSections = ['section-screenshots', 'section-technologies'];
+      lastSections.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) {
+          sections.push({
+            id: id,
+            label: sectionLabels[id] || id.replace('section-', ''),
+            element: element,
+            level: 2
+          });
+        }
+      });
+
+      // Debug: log the order
+      console.log('TOC sections order:', sections.map(s => s.label));
+      console.log('TOC sections full:', sections);
+
       // Only show TOC if there are 2+ sections
       if (sections.length < 2) {
         toc.classList.add('hidden');
@@ -2733,11 +3028,15 @@
       }
 
       // Generate TOC list
-      tocList.innerHTML = sections.map(section => `
+      const tocHTML = sections.map(section => `
         <li class="toc-item toc-level-${section.level}">
           <a href="#${section.id}" data-section="${section.id}">${section.label}</a>
         </li>
       `).join('');
+      
+      console.log('TOC HTML being generated:', tocHTML);
+      console.log('TOC sections full array:', JSON.stringify(sections.map(s => ({id: s.id, label: s.label})), null, 2));
+      tocList.innerHTML = tocHTML;
 
       // Show TOC
       toc.classList.remove('hidden');
@@ -2749,28 +3048,72 @@
           const sectionId = link.getAttribute('data-section');
           const targetElement = document.getElementById(sectionId);
           if (targetElement) {
-            const detailPage = document.querySelector('.detail-page');
-            if (!detailPage) return;
+            // Check if this is a heading inside the description (starts with "heading-")
+            const isDescriptionHeading = sectionId.startsWith('heading-');
+            const description = document.getElementById('projectDescription');
+            const descriptionToggle = document.getElementById('descriptionToggle');
             
-            const offset = 150; // Offset from top
-            // Calculate position using getBoundingClientRect for accuracy
-            const pageRect = detailPage.getBoundingClientRect();
-            const targetRect = targetElement.getBoundingClientRect();
-            const currentScrollTop = detailPage.scrollTop;
-            const targetPosition = currentScrollTop + targetRect.top - pageRect.top - offset;
-            
-            detailPage.scrollTo({
-              top: Math.max(0, targetPosition),
-              behavior: 'smooth'
-            });
-
-            // Update active state after a short delay
-            setTimeout(() => {
-              updateActiveTOCItem(sectionId);
-            }, 300);
+            // If clicking on a description heading and description is collapsed, expand it
+            if (isDescriptionHeading && description && description.classList.contains('collapsed')) {
+              // Expanding: measure full height first
+              description.style.maxHeight = 'none';
+              const fullHeight = description.scrollHeight;
+              description.style.maxHeight = '12rem';
+              
+              // Force reflow
+              description.offsetHeight;
+              
+              // Animate to full height
+              description.classList.remove('collapsed');
+              description.classList.add('expanded');
+              description.style.maxHeight = fullHeight + 'px';
+              
+              if (descriptionToggle) {
+                descriptionToggle.textContent = 'Show less ...';
+              }
+              
+              // Remove max-height after animation completes
+              setTimeout(() => {
+                if (description.classList.contains('expanded')) {
+                  description.style.maxHeight = 'none';
+                }
+              }, 600);
+              
+              // Wait for expansion animation before scrolling
+              setTimeout(() => {
+                scrollToSection(targetElement);
+              }, 300);
+            } else {
+              // Scroll immediately if not a description heading or already expanded
+              scrollToSection(targetElement);
+            }
           }
         });
       });
+
+      // Helper function to scroll to a section
+      function scrollToSection(targetElement) {
+        const detailPage = document.querySelector('.detail-page');
+        if (!detailPage) return;
+        
+        const offset = 150; // Offset from top
+        // Calculate position using getBoundingClientRect for accuracy
+        const pageRect = detailPage.getBoundingClientRect();
+        const targetRect = targetElement.getBoundingClientRect();
+        const currentScrollTop = detailPage.scrollTop;
+        const targetPosition = currentScrollTop + targetRect.top - pageRect.top - offset;
+        
+        detailPage.scrollTo({
+          top: Math.max(0, targetPosition),
+          behavior: 'smooth'
+        });
+
+        // Update active state after a short delay
+        setTimeout(() => {
+          const sectionId = targetElement.id;
+          updateActiveTOCItem(sectionId);
+        }, 300);
+      }
 
       // Initialize scrollspy
       initScrollspy(sections);

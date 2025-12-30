@@ -7,7 +7,8 @@
   "rewrites": [
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/login", "destination": "/login.html" },
-    { "source": "/portfolio", "destination": "/portfolio.html" }
+    { "source": "/portfolio", "destination": "/portfolio.html" },
+    { "source": "/portfolio/project/:slug", "destination": "/portfolio.html" }
   ],
   "headers": [
     {
