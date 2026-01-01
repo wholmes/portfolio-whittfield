@@ -78,14 +78,20 @@ async function uploadImage(req, res) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
-    // Validate file type
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/svg+xml'];
-    const allowedExtensions = ['.jpg', '.jpeg', '.png', '.svg'];
+    // Validate file type (images and videos)
+    const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/svg+xml'];
+    const allowedVideoTypes = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-msvideo'];
+    const allowedImageExtensions = ['.jpg', '.jpeg', '.png', '.svg'];
+    const allowedVideoExtensions = ['.mp4', '.webm', '.mov', '.avi'];
+    const allowedTypes = [...allowedImageTypes, ...allowedVideoTypes];
+    const allowedExtensions = [...allowedImageExtensions, ...allowedVideoExtensions];
     
     const ext = path.extname(file.filename).toLowerCase();
     if (!allowedExtensions.includes(ext)) {
-      return res.status(400).json({ error: 'Invalid file type. Only JPG, PNG, and SVG are allowed.' });
+      return res.status(400).json({ error: 'Invalid file type. Only JPG, PNG, SVG, MP4, WebM, MOV, and AVI are allowed.' });
     }
+    
+    const isVideo = allowedVideoExtensions.includes(ext);
 
     // Generate unique filename
     const timestamp = Date.now();
@@ -158,7 +164,8 @@ async function uploadImage(req, res) {
     res.json({ 
       success: true, 
       url: url,
-      filename: filename 
+      filename: filename,
+      mediaType: isVideo ? 'video' : 'image'
     });
   } catch (error) {
     console.error('Error uploading image:', error);

@@ -900,8 +900,38 @@
       font-size: 5rem;
       font-weight: 300;
       line-height: 1;
-      margin-bottom: 3rem;
+      margin-bottom: 1.5rem;
       font-family: 'Playfair Display', serif;
+    }
+
+    .project-links {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .project-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #e8e8e8;
+      text-decoration: none;
+      opacity: 0.7;
+      transition: opacity 0.3s ease, border-bottom-color 0.3s ease;
+      font-size: 1rem;
+      border-bottom: 1px solid rgba(232, 232, 232, 0.2);
+      padding-bottom: 0.25rem;
+    }
+
+    .project-link:hover {
+      opacity: 1;
+      border-bottom-color: rgba(232, 232, 232, 0.4);
+    }
+
+    .project-link svg {
+      width: 1rem;
+      height: 1rem;
     }
 
     .detail-description-wrapper {
@@ -1044,9 +1074,24 @@
     /* Thumbnail Grid */
     .screenshots-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      grid-template-columns: repeat(3, 1fr); /* Max 3 columns to avoid TOC overlap */
       gap: 1.5rem;
       margin-bottom: 4rem;
+      max-width: calc(100% - 250px); /* Leave room for TOC */
+    }
+    
+    /* Responsive: fewer columns on smaller screens */
+    @media (max-width: 1200px) {
+      .screenshots-grid {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 100%;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .screenshots-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .screenshot-thumbnail {
@@ -1073,6 +1118,32 @@
 
     .screenshot-thumbnail:hover img {
       transform: scale(1.05);
+    }
+
+    /* Video thumbnail styles */
+    .video-thumbnail {
+      cursor: pointer;
+    }
+
+    .video-thumbnail video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding-bottom: 56.25%; /* 16:9 aspect ratio */
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
     }
 
     .screenshot-thumbnail-overlay {
@@ -1173,11 +1244,42 @@
       z-index: 1001;
     }
 
-    .lightbox-image {
+    .lightbox-image,
+    .lightbox-video {
       max-width: 100%;
       max-height: 95vh;
       object-fit: contain;
       border: 1px solid rgba(232, 232, 232, 0.1);
+      transition: max-width 0.3s ease;
+    }
+
+    .lightbox-image.size-small {
+      max-width: 50%;
+    }
+
+    .lightbox-image.size-medium {
+      max-width: 75%;
+    }
+
+    .lightbox-image.size-large {
+      max-width: 90%;
+    }
+
+    .lightbox-image.size-full {
+      max-width: 95%;
+    }
+
+    .lightbox-image.size-real {
+      max-width: none;
+      width: auto;
+      height: auto;
+    }
+
+    .lightbox-video {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
     }
 
     .lightbox-caption {
@@ -2023,8 +2125,8 @@
           <div class="about-card-carousel">
             <div class="about-card-slides">
               <div class="about-card-slide active">
-                <div class="about-card-content">
-                  I build tools that reveal patterns in human behavior, creating interfaces that feel more like conversations than transactions.
+          <div class="about-card-content">
+            I build tools that reveal patterns in human behavior, creating interfaces that feel more like conversations than transactions.
                 </div>
               </div>
               <div class="about-card-slide">
@@ -2045,8 +2147,8 @@
           <div class="about-card-carousel">
             <div class="about-card-slides">
               <div class="about-card-slide active">
-                <div class="about-card-content">
-                  Every project is an experiment. I push boundaries between analytics and experience, making the invisible visible through thoughtful design.
+          <div class="about-card-content">
+            Every project is an experiment. I push boundaries between analytics and experience, making the invisible visible through thoughtful design.
                 </div>
               </div>
               <div class="about-card-slide">
@@ -2067,13 +2169,13 @@
           <div class="about-card-carousel">
             <div class="about-card-slides">
               <div class="about-card-slide active">
-                <ul class="about-card-list">
-                  <li>Behavioral Analytics</li>
-                  <li>Spatial Computing</li>
-                  <li>Full-Stack Development</li>
-                  <li>3D Interfaces</li>
-                  <li>Data Visualization</li>
-                </ul>
+          <ul class="about-card-list">
+            <li>Behavioral Analytics</li>
+            <li>Spatial Computing</li>
+            <li>Full-Stack Development</li>
+            <li>3D Interfaces</li>
+            <li>Data Visualization</li>
+          </ul>
               </div>
               <div class="about-card-slide">
                 <ul class="about-card-list">
@@ -2097,8 +2199,8 @@
           <div class="about-card-carousel">
             <div class="about-card-slides">
               <div class="about-card-slide active">
-                <div class="about-card-content">
-                  Building Intently, exploring the intersection of AI and user behavior, and crafting experimental web experiences.
+          <div class="about-card-content">
+            Building Intently, exploring the intersection of AI and user behavior, and crafting experimental web experiences.
                 </div>
               </div>
             </div>
@@ -2170,16 +2272,16 @@
   </div>
 
   <!-- Fixed Navigation (outside scroll container) -->
-  <nav>
-    <div class="nav-content">
-      <div class="nav-logo">WH</div>
-      <div class="nav-links">
-        <span id="workLink" style="cursor: pointer;">WORK</span>
-        <span id="aboutLink">ABOUT</span>
-        <span id="contactLink">CONTACT</span>
-      </div>
-    </div>
-  </nav>
+      <nav>
+        <div class="nav-content">
+          <div class="nav-logo">WH</div>
+          <div class="nav-links">
+            <span id="workLink" style="cursor: pointer;">WORK</span>
+            <span id="aboutLink">ABOUT</span>
+            <span id="contactLink">CONTACT</span>
+          </div>
+        </div>
+      </nav>
 
   <div class="sliding-container" id="slidingContainer">
     <!-- Main Portfolio Page -->
@@ -2315,7 +2417,8 @@
           <polyline points="25,10 15,20 25,30" fill="none" stroke="currentColor" stroke-width="1.5"/>
         </svg>
       </button>
-      <img class="lightbox-image" id="lightboxImage" alt="">
+      <img class="lightbox-image" id="lightboxImage" alt="" style="display: none;">
+      <div class="lightbox-video" id="lightboxVideo" style="display: none;"></div>
       <div class="lightbox-caption" id="lightboxCaption"></div>
       <button class="lightbox-nav next" id="lightboxNext">
         <svg viewBox="0 0 40 40">
@@ -2557,12 +2660,27 @@
           fullDescription: project.full_description,
           technologies: project.technologies,
           features: project.features,
-          screenshots: project.screenshots.map(s => ({
-            url: s.screenshot_url.startsWith('data:') || s.screenshot_url.startsWith('http') 
-              ? s.screenshot_url 
-              : `data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1400" height="800"%3E%3Crect width="1400" height="800" fill="%231a1a1a"/%3E%3Ctext x="50%25" y="50%25" font-family="Arial,sans-serif" font-size="48" fill="%23666666" text-anchor="middle" dominant-baseline="middle"%3E${s.screenshot_url.replace('.jpg', '').replace('placeholder-', '')}%3C/text%3E%3C/svg%3E`,
-            caption: s.caption
-          })),
+          websiteUrl: project.website_url || project.websiteUrl || null,
+          githubUrl: project.github_url || project.githubUrl || null,
+          screenshots: project.screenshots.map(s => {
+            // Debug: log screenshot URLs
+            console.log('Screenshot URL:', s.screenshot_url);
+            
+            // Handle different URL formats
+            let url = s.screenshot_url;
+            if (!url) {
+              url = `data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1400" height="800"%3E%3Crect width="1400" height="800" fill="%231a1a1a"/%3E%3Ctext x="50%25" y="50%25" font-family="Arial,sans-serif" font-size="48" fill="%23666666" text-anchor="middle" dominant-baseline="middle"%3ENo image%3C/text%3E%3C/svg%3E`;
+            } else if (!url.startsWith('data:') && !url.startsWith('http://') && !url.startsWith('https://')) {
+              // Relative URL or placeholder - create placeholder SVG
+              url = `data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1400" height="800"%3E%3Crect width="1400" height="800" fill="%231a1a1a"/%3E%3Ctext x="50%25" y="50%25" font-family="Arial,sans-serif" font-size="48" fill="%23666666" text-anchor="middle" dominant-baseline="middle"%3E${s.screenshot_url.replace('.jpg', '').replace('placeholder-', '')}%3C/text%3E%3C/svg%3E`;
+            }
+            
+            return {
+              url: url,
+              caption: s.caption,
+              size: s.size || 'large'
+            };
+          }),
           icon: icons[project.icon_name] || ''
         }));
 
@@ -2704,6 +2822,53 @@
         <div class="detail-intro" id="section-intro">
           <div class="detail-category">${selectedProject.category}</div>
           <h2 class="detail-title">${selectedProject.title}</h2>
+          ${(function() {
+            // Check for website and github URLs (handle null/undefined/empty strings)
+            const websiteUrl = selectedProject.websiteUrl ? String(selectedProject.websiteUrl).trim() : '';
+            const githubUrl = selectedProject.githubUrl ? String(selectedProject.githubUrl).trim() : '';
+            const hasWebsite = websiteUrl.length > 0;
+            const hasGithub = githubUrl.length > 0;
+            const willShow = hasWebsite || hasGithub;
+            
+            console.log('Project links debug:', {
+              websiteUrl: selectedProject.websiteUrl,
+              githubUrl: selectedProject.githubUrl,
+              websiteUrlTrimmed: websiteUrl,
+              githubUrlTrimmed: githubUrl,
+              hasWebsite: hasWebsite,
+              hasGithub: hasGithub,
+              willShow: willShow
+            });
+            
+            return willShow;
+          })() ? `
+          <div class="project-links">
+            ${(function() {
+              const url = selectedProject.websiteUrl ? String(selectedProject.websiteUrl).trim() : '';
+              return url.length > 0;
+            })() ? `
+            <a href="${selectedProject.websiteUrl}" target="_blank" rel="noopener noreferrer" class="project-link">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+              <span>Visit Website</span>
+            </a>
+            ` : ''}
+            ${(function() {
+              const url = selectedProject.githubUrl ? String(selectedProject.githubUrl).trim() : '';
+              return url.length > 0;
+            })() ? `
+            <a href="${selectedProject.githubUrl}" target="_blank" rel="noopener noreferrer" class="project-link">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+              </svg>
+              <span>View on GitHub</span>
+            </a>
+            ` : ''}
+          </div>
+          ` : ''}
           <div class="detail-description-wrapper">
             <div class="detail-description collapsed" id="projectDescription">${typeof marked !== 'undefined' ? marked.parse(selectedProject.fullDescription || '') : selectedProject.fullDescription}</div>
             <a href="#" class="detail-description-toggle" id="descriptionToggle">Show more ...</a>
@@ -2714,19 +2879,68 @@
         <div class="screenshots-section" id="section-screenshots">
           <h3 class="detail-section-title" style="margin-bottom: 2rem;">SCREENSHOTS</h3>
           <div class="screenshots-grid">
-            ${selectedProject.screenshots.map((screenshot, idx) => `
-              <div class="screenshot-thumbnail" data-index="${idx}" data-image="${screenshot.url}" data-caption="${screenshot.caption || ''}">
-                <img src="${screenshot.url}" alt="${screenshot.caption || ''}" loading="lazy">
-                <div class="screenshot-thumbnail-overlay">
-                  <svg viewBox="0 0 40 40" style="width: 2rem; height: 2rem; opacity: 0.8;">
-                    <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                    <line x1="20" y1="12" x2="20" y2="28" stroke="currentColor" stroke-width="1.5"/>
-                    <line x1="12" y1="20" x2="28" y2="20" stroke="currentColor" stroke-width="1.5"/>
-                  </svg>
+            ${selectedProject.screenshots.map((screenshot, idx) => {
+              console.log(`Screenshot ${idx}:`, screenshot.url);
+              
+              // Detect if it's a video (YouTube or video file)
+              const url = screenshot.url || '';
+              const isYouTube = url.includes('youtube.com') || url.includes('youtu.be');
+              const isVideoFile = url.match(/\.(mp4|webm|mov|avi)$/i);
+              const isVideo = isYouTube || isVideoFile;
+              
+              // Extract YouTube video ID if it's YouTube
+              let youtubeId = null;
+              if (isYouTube) {
+                const match = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
+                youtubeId = match ? match[1] : null;
+              }
+              
+              if (isYouTube && youtubeId) {
+                // YouTube embed
+                return `
+                <div class="screenshot-thumbnail video-thumbnail" data-index="${idx}" data-video-type="youtube" data-video-id="${youtubeId}" data-caption="${screenshot.caption || ''}" data-size="${screenshot.size || 'large'}">
+                  <div class="video-wrapper" style="position: relative; width: 100%; height: 100%; padding-bottom: 56.25%; background: #000;">
+                    <iframe 
+                      src="https://www.youtube.com/embed/${youtubeId}" 
+                      frameborder="0" 
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                      allowfullscreen
+                      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+                    </iframe>
+            </div>
+                  ${screenshot.caption ? `<div class="screenshot-thumbnail-caption">${screenshot.caption}</div>` : ''}
+        </div>
+              `;
+              } else if (isVideoFile) {
+                // HTML5 video player
+                return `
+                <div class="screenshot-thumbnail video-thumbnail" data-index="${idx}" data-video-url="${url}" data-caption="${screenshot.caption || ''}" data-size="${screenshot.size || 'large'}">
+                  <video 
+                    src="${url}" 
+                    controls 
+                    style="width: 100%; height: 100%; object-fit: cover;"
+                    preload="metadata">
+                    Your browser does not support the video tag.
+                  </video>
+                  ${screenshot.caption ? `<div class="screenshot-thumbnail-caption">${screenshot.caption}</div>` : ''}
                 </div>
-                ${screenshot.caption ? `<div class="screenshot-thumbnail-caption">${screenshot.caption}</div>` : ''}
-              </div>
-            `).join('')}
+              `;
+              } else {
+                // Regular image
+                return `
+                <div class="screenshot-thumbnail" data-index="${idx}" data-image="${url}" data-caption="${screenshot.caption || ''}" data-size="${screenshot.size || 'large'}">
+                  <img src="${url}" alt="${screenshot.caption || ''}" loading="lazy">
+                  <div class="screenshot-thumbnail-overlay">
+                    <svg viewBox="0 0 40 40" style="width: 2rem; height: 2rem; opacity: 0.8;">
+                      <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                      <path d="M20 12v16M12 20h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                  ${screenshot.caption ? `<div class="screenshot-thumbnail-caption">${screenshot.caption}</div>` : ''}
+                </div>
+              `;
+              }
+            }).join('')}
           </div>
         </div>
         ` : ''}
@@ -2804,6 +3018,9 @@
 
       // Initialize description expand/collapse
       initDescriptionToggle();
+
+      // Initialize screenshot image error handling
+      initScreenshotErrorHandling();
 
       // Generate Table of Contents
       setTimeout(() => generateTableOfContents(), 100);
@@ -2884,6 +3101,55 @@
               description.style.maxHeight = '12rem';
             }
           }, 600);
+        }
+      });
+    }
+
+    // Screenshot image error handling
+    function initScreenshotErrorHandling() {
+      const screenshotImages = document.querySelectorAll('.screenshot-thumbnail img');
+      screenshotImages.forEach(img => {
+        // Only handle errors for S3 URLs (not placeholder SVGs)
+        if (!img.src.startsWith('data:') && img.src.includes('amazonaws.com')) {
+          img.addEventListener('error', function(e) {
+            console.error('❌ Image failed to load:', this.src);
+            // Try to fetch the image to see the actual error
+            fetch(this.src, { mode: 'no-cors' })
+              .then(response => {
+                console.error('HTTP Status:', response.status, response.statusText);
+                console.error('Response type:', response.type);
+                if (response.type === 'opaque') {
+                  console.error('⚠️ CORS issue detected - response is opaque');
+                }
+              })
+              .catch(err => {
+                console.error('Fetch error:', err);
+                // Try with CORS to get more details
+                fetch(this.src)
+                  .then(response => {
+                    console.error('HTTP Status (with CORS):', response.status, response.statusText);
+                    return response.text();
+                  })
+                  .then(text => {
+                    console.error('Response body:', text.substring(0, 500));
+                  })
+                  .catch(corsErr => {
+                    console.error('CORS blocked:', corsErr);
+                    console.error('💡 This is a CORS issue. Check S3 CORS configuration.');
+                  });
+              });
+            
+            // Don't replace with placeholder immediately - let user see the error
+            setTimeout(() => {
+              if (!this.complete || this.naturalWidth === 0) {
+                this.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%231a1a1a"/%3E%3Ctext x="50%25" y="50%25" font-family="Arial" font-size="16" fill="%23f00" text-anchor="middle" dominant-baseline="middle"%3EImage failed to load%3C/text%3E%3C/svg%3E';
+              }
+            }, 2000);
+          });
+          
+          img.addEventListener('load', function() {
+            console.log('✅ Image loaded successfully:', this.src);
+          });
         }
       });
     }
@@ -3227,6 +3493,7 @@
     let currentLightboxIndex = 0;
     const lightbox = document.getElementById('lightbox');
     const lightboxImage = document.getElementById('lightboxImage');
+    const lightboxVideo = document.getElementById('lightboxVideo');
     const lightboxCaption = document.getElementById('lightboxCaption');
     const lightboxCounter = document.getElementById('lightboxCounter');
     const lightboxClose = document.getElementById('lightboxClose');
@@ -3250,10 +3517,57 @@
     function updateLightbox() {
       if (currentLightboxImages.length === 0) return;
       
-      const currentImage = currentLightboxImages[currentLightboxIndex];
-      lightboxImage.src = currentImage.url;
-      lightboxImage.alt = currentImage.caption || '';
-      lightboxCaption.textContent = currentImage.caption || '';
+      const currentItem = currentLightboxImages[currentLightboxIndex];
+      const isYouTube = currentItem.videoType === 'youtube' && currentItem.videoId;
+      const isVideoFile = currentItem.url && currentItem.url.match(/\.(mp4|webm|mov|avi)$/i);
+      
+      // Hide both, then show the appropriate one
+      lightboxImage.style.display = 'none';
+      lightboxVideo.style.display = 'none';
+      lightboxVideo.innerHTML = '';
+      
+      if (isYouTube) {
+        // YouTube embed
+        lightboxVideo.innerHTML = `
+          <div style="position: relative; width: 100%; max-width: 1280px; margin: 0 auto; padding-bottom: 56.25%;">
+            <iframe 
+              src="https://www.youtube.com/embed/${currentItem.videoId}" 
+              frameborder="0" 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+              allowfullscreen
+              style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+            </iframe>
+          </div>
+        `;
+        lightboxVideo.style.display = 'block';
+      } else if (isVideoFile) {
+        // HTML5 video
+        lightboxVideo.innerHTML = `
+          <video 
+            src="${currentItem.url}" 
+            controls 
+            style="max-width: 100%; max-height: 95vh; width: auto; height: auto;"
+            autoplay>
+            Your browser does not support the video tag.
+          </video>
+        `;
+        lightboxVideo.style.display = 'block';
+      } else {
+        // Regular image
+        lightboxImage.src = currentItem.url;
+        lightboxImage.alt = currentItem.caption || '';
+        
+        // Apply size class
+        lightboxImage.className = 'lightbox-image';
+        const size = currentItem.size || 'large';
+        if (size && size !== 'large') {
+          lightboxImage.classList.add(`size-${size}`);
+        }
+        
+        lightboxImage.style.display = 'block';
+      }
+      
+      lightboxCaption.textContent = currentItem.caption || '';
       lightboxCounter.textContent = `${currentLightboxIndex + 1} / ${currentLightboxImages.length}`;
       
       lightboxPrev.disabled = currentLightboxIndex === 0;
@@ -3298,10 +3612,21 @@
       const thumbnail = e.target.closest('.screenshot-thumbnail');
       if (thumbnail) {
         const index = parseInt(thumbnail.dataset.index);
-        const screenshots = Array.from(document.querySelectorAll('.screenshot-thumbnail')).map(thumb => ({
-          url: thumb.dataset.image,
-          caption: thumb.dataset.caption
-        }));
+        const screenshots = Array.from(document.querySelectorAll('.screenshot-thumbnail')).map(thumb => {
+          // Check if it's a video
+          const videoType = thumb.dataset.videoType;
+          const videoId = thumb.dataset.videoId;
+          const videoUrl = thumb.dataset.videoUrl;
+          const imageUrl = thumb.dataset.image;
+          
+          return {
+            url: imageUrl || videoUrl || '',
+            caption: thumb.dataset.caption || '',
+            videoType: videoType || null,
+            videoId: videoId || null,
+            size: thumb.dataset.size || 'large'
+          };
+        });
         openLightbox(screenshots, index);
       }
     });

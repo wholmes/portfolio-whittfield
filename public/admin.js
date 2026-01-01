@@ -259,13 +259,15 @@ function openProjectModal(projectId = null) {
       document.getElementById('project-status').value = project.status;
       document.getElementById('project-timeline').value = project.timeline;
       document.getElementById('project-role').value = project.role;
+      document.getElementById('project-website-url').value = project.website_url || '';
+      document.getElementById('project-github-url').value = project.github_url || '';
       
       // Load screenshots
       const container = document.getElementById('screenshots-container');
       container.innerHTML = '';
       screenshotCount = 0;
       project.screenshots.forEach(screenshot => {
-        addScreenshot(screenshot.screenshot_url, screenshot.caption);
+        addScreenshot(screenshot.screenshot_url, screenshot.caption, screenshot.size || 'large');
       });
     }
   } else {
@@ -273,11 +275,18 @@ function openProjectModal(projectId = null) {
     document.getElementById('modal-title').textContent = 'Add Project';
     form.reset();
     document.getElementById('project-id').value = '';
+    document.getElementById('project-website-url').value = '';
+    document.getElementById('project-github-url').value = '';
     document.getElementById('screenshots-container').innerHTML = '';
     screenshotCount = 0;
   }
   
   modal.classList.add('active');
+  
+  // Initialize screenshot drag and drop after modal opens
+  setTimeout(() => {
+    initScreenshotSortable();
+  }, 100);
 }
 
 function closeProjectModal() {
@@ -305,23 +314,51 @@ async function deleteProject(id) {
   }
 }
 
-function addScreenshot(url = '', caption = '') {
+function addScreenshot(url = '', caption = '', size = 'large') {
   const container = document.getElementById('screenshots-container');
   const index = screenshotCount++;
+  
+  // Detect if URL is YouTube or video
+  const isYouTube = url.includes('youtube.com') || url.includes('youtu.be');
+  const isVideo = url.match(/\.(mp4|webm|mov|avi)$/i) || isYouTube;
   
   const div = document.createElement('div');
   div.className = 'screenshot-editor';
   div.innerHTML = `
+    <div class="screenshot-drag-handle" style="cursor: move; padding: 0.5rem; background: rgba(232, 232, 232, 0.05); border-bottom: 1px solid rgba(232, 232, 232, 0.1); display: flex; align-items: center; gap: 0.5rem; color: rgba(232, 232, 232, 0.5);">
+      <svg viewBox="0 0 24 24" fill="currentColor" style="width: 1rem; height: 1rem;">
+        <circle cx="8" cy="6" r="1.5"/>
+        <circle cx="8" cy="12" r="1.5"/>
+        <circle cx="8" cy="18" r="1.5"/>
+        <circle cx="16" cy="6" r="1.5"/>
+        <circle cx="16" cy="12" r="1.5"/>
+        <circle cx="16" cy="18" r="1.5"/>
+      </svg>
+      <span style="font-size: 0.75rem; opacity: 0.7;">Drag to reorder</span>
+    </div>
     <div class="form-group">
-      <label>Upload Image or Enter URL</label>
+      <label>Upload Image/Video or Enter URL</label>
       <div style="display: flex; gap: 1rem; align-items: flex-start;">
         <div style="flex: 1;">
-          <input type="file" class="screenshot-file" accept="image/jpeg,image/jpg,image/png,image/svg+xml" style="margin-bottom: 0.5rem;">
-          <input type="text" class="screenshot-url" value="${url}" placeholder="Or enter image URL (e.g., image.jpg)">
+          <input type="file" class="screenshot-file" accept="image/jpeg,image/jpg,image/png,image/svg+xml,video/mp4,video/webm,video/quicktime" multiple style="margin-bottom: 0.5rem;">
+          <input type="text" class="screenshot-url" value="${url}" placeholder="Or enter URL (image, video, or YouTube link)">
+          <div style="font-size: 0.75rem; opacity: 0.6; margin-top: 0.25rem;">You can select multiple files at once</div>
         </div>
-        <div class="screenshot-preview" style="width: 100px; height: 100px; border: 1px solid #ddd; display: ${url ? 'block' : 'none'}; background-size: cover; background-position: center; background-image: url('${url}'); border-radius: 4px;"></div>
+        <div class="screenshot-preview" style="width: 100px; height: 100px; border: 1px solid #ddd; display: ${url ? 'block' : 'none'}; background-size: cover; background-position: center; ${isVideo && !isYouTube ? 'background-image: none;' : `background-image: url('${url}');`} border-radius: 4px; position: relative;">
+          ${isVideo ? '<div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.5); color: white; font-size: 0.75rem;">VIDEO</div>' : ''}
+        </div>
       </div>
       <div class="upload-status" style="margin-top: 0.5rem; font-size: 0.875rem; color: #666;"></div>
+    </div>
+    <div class="form-group">
+      <label>Full Size Display</label>
+      <select class="screenshot-size" style="width: 100%; padding: 0.5rem; background: #1a1a1a; border: 1px solid rgba(232, 232, 232, 0.2); color: #e8e8e8; border-radius: 4px;">
+        <option value="small" ${size === 'small' ? 'selected' : ''}>Small (50% width)</option>
+        <option value="medium" ${size === 'medium' ? 'selected' : ''}>Medium (75% width)</option>
+        <option value="large" ${size === 'large' ? 'selected' : ''}>Large (90% width)</option>
+        <option value="full" ${size === 'full' ? 'selected' : ''}>Full (95% width)</option>
+        <option value="real" ${size === 'real' ? 'selected' : ''}>Real Size (actual dimensions)</option>
+      </select>
     </div>
     <div class="form-group">
       <label>Caption</label>
@@ -339,20 +376,96 @@ function addScreenshot(url = '', caption = '') {
   const status = div.querySelector('.upload-status');
   
   fileInput.addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    const files = Array.from(e.target.files);
+    if (!files || files.length === 0) return;
     
-    // Validate file type
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/svg+xml'];
-    if (!allowedTypes.includes(file.type)) {
-      status.textContent = 'Error: Only JPG, PNG, and SVG files are allowed.';
+    // If multiple files, upload each and create new screenshot entries
+    if (files.length > 1) {
+      status.textContent = `Uploading ${files.length} files...`;
+      status.style.color = '#666';
+      
+      let successCount = 0;
+      let errorCount = 0;
+      
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        
+        // Validate file type (images and videos)
+        const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/svg+xml'];
+        const allowedVideoTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
+        const isVideo = allowedVideoTypes.includes(file.type);
+        
+        if (!allowedImageTypes.includes(file.type) && !isVideo) {
+          errorCount++;
+          continue;
+        }
+        
+        // Validate file size (images: 10MB, videos: 100MB)
+        const maxSize = isVideo ? 100 * 1024 * 1024 : 10 * 1024 * 1024;
+        if (file.size > maxSize) {
+          errorCount++;
+          continue;
+        }
+        
+        try {
+          const formData = new FormData();
+          formData.append('image', file);
+          
+          const token = localStorage.getItem('auth_token');
+          const response = await fetch(`${API_URL}/upload`, {
+            method: 'POST',
+            headers: {
+              'Authorization': token ? `Bearer ${token}` : ''
+            },
+            body: formData
+          });
+          
+          const data = await response.json();
+          
+          if (response.ok && data.success) {
+            // Create a new screenshot entry for this file
+            addScreenshot(data.url, '');
+            successCount++;
+          } else {
+            errorCount++;
+          }
+        } catch (error) {
+          console.error('Upload error:', error);
+          errorCount++;
+        }
+      }
+      
+      // Update status for the current entry
+      if (successCount > 0) {
+        status.textContent = `✅ ${successCount} file(s) uploaded successfully${errorCount > 0 ? `, ${errorCount} failed` : ''}`;
+        status.style.color = '#2e7d32';
+      } else {
+        status.textContent = `❌ All uploads failed`;
+        status.style.color = '#d32f2f';
+      }
+      
+      fileInput.value = ''; // Clear file input
+      return;
+    }
+    
+    // Single file upload (existing behavior)
+    const file = files[0];
+    
+    // Validate file type (images and videos)
+    const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/svg+xml'];
+    const allowedVideoTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
+    const isVideo = allowedVideoTypes.includes(file.type);
+    
+    if (!allowedImageTypes.includes(file.type) && !isVideo) {
+      status.textContent = 'Error: Only JPG, PNG, SVG, MP4, WebM, and MOV files are allowed.';
       status.style.color = '#d32f2f';
       return;
     }
     
-    // Validate file size (max 10MB)
-    if (file.size > 10 * 1024 * 1024) {
-      status.textContent = 'Error: File size must be less than 10MB.';
+    // Validate file size (images: 10MB, videos: 100MB)
+    const maxSize = isVideo ? 100 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (file.size > maxSize) {
+      status.textContent = `Error: ${isVideo ? 'Video' : 'Image'} file size must be less than ${isVideo ? '100MB' : '10MB'}.`;
       status.style.color = '#d32f2f';
       return;
     }
@@ -362,7 +475,7 @@ function addScreenshot(url = '', caption = '') {
     
     try {
       const formData = new FormData();
-      formData.append('image', file);
+      formData.append('image', file); // Keep same field name for backward compatibility
       
       const token = localStorage.getItem('auth_token');
       const response = await fetch(`${API_URL}/upload`, {
@@ -377,7 +490,11 @@ function addScreenshot(url = '', caption = '') {
       
       if (response.ok && data.success) {
         urlInput.value = data.url;
-        preview.style.backgroundImage = `url(${data.url})`;
+        if (isVideo) {
+          preview.innerHTML = '<div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.5); color: white; font-size: 0.75rem;">VIDEO</div>';
+        } else {
+          preview.style.backgroundImage = `url(${data.url})`;
+        }
         preview.style.display = 'block';
         status.textContent = 'Upload successful!';
         status.style.color = '#2e7d32';
@@ -388,7 +505,7 @@ function addScreenshot(url = '', caption = '') {
       }
     } catch (error) {
       console.error('Upload error:', error);
-      status.textContent = 'Error: Failed to upload image.';
+      status.textContent = 'Error: Failed to upload file.';
       status.style.color = '#d32f2f';
     }
   });
@@ -397,12 +514,55 @@ function addScreenshot(url = '', caption = '') {
   urlInput.addEventListener('input', (e) => {
     const url = e.target.value.trim();
     if (url) {
-      preview.style.backgroundImage = `url(${url})`;
+      const isYouTube = url.includes('youtube.com') || url.includes('youtu.be');
+      const isVideo = url.match(/\.(mp4|webm|mov|avi)$/i) || isYouTube;
+      
+      if (isVideo) {
+        preview.innerHTML = '<div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.5); color: white; font-size: 0.75rem;">VIDEO</div>';
+        preview.style.backgroundImage = 'none';
+      } else {
+        preview.style.backgroundImage = `url(${url})`;
+        preview.innerHTML = '';
+      }
       preview.style.display = 'block';
     } else {
       preview.style.display = 'none';
     }
   });
+  
+  // Reinitialize sortable after adding new screenshot
+  initScreenshotSortable();
+}
+
+// ==================== SCREENSHOT REORDERING ====================
+
+let screenshotSortable = null;
+
+function initScreenshotSortable() {
+  const container = document.getElementById('screenshots-container');
+  
+  if (!container) {
+    return;
+  }
+  
+  // Destroy existing sortable if it exists
+  if (screenshotSortable) {
+    screenshotSortable.destroy();
+    screenshotSortable = null;
+  }
+  
+  // Initialize SortableJS
+  screenshotSortable = Sortable.create(container, {
+    animation: 150,
+    handle: '.screenshot-drag-handle',  // Only drag by the handle
+    ghostClass: 'sortable-ghost',
+    chosenClass: 'sortable-chosen',
+    dragClass: 'sortable-drag',
+    filter: '.btn-danger', // Prevent dragging when clicking remove button
+    preventOnFilter: false
+  });
+  
+  console.log('✅ Screenshot drag and drop initialized');
 }
 
 document.getElementById('project-form').addEventListener('submit', async (e) => {
@@ -420,7 +580,8 @@ document.getElementById('project-form').addEventListener('submit', async (e) => 
     // Collect screenshots
     const screenshots = Array.from(document.querySelectorAll('.screenshot-editor')).map((editor, index) => ({
       screenshot_url: editor.querySelector('.screenshot-url').value,
-      caption: editor.querySelector('.screenshot-caption').value
+      caption: editor.querySelector('.screenshot-caption').value,
+      size: editor.querySelector('.screenshot-size').value || 'large'
     }));
     
     const data = {
@@ -436,6 +597,8 @@ document.getElementById('project-form').addEventListener('submit', async (e) => 
       status: document.getElementById('project-status').value,
       timeline: document.getElementById('project-timeline').value,
       role: document.getElementById('project-role').value,
+      website_url: document.getElementById('project-website-url').value.trim() || null,
+      github_url: document.getElementById('project-github-url').value.trim() || null,
       screenshots
     };
     

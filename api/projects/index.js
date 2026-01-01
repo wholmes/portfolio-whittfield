@@ -39,6 +39,8 @@ async function createProject(req, res) {
       status,
       timeline,
       role,
+      website_url,
+      github_url,
       screenshots
     } = req.body;
 
@@ -50,13 +52,14 @@ async function createProject(req, res) {
     const result = await pool.query(`
       INSERT INTO projects (
         project_number, title, category, year, description, full_description,
-        icon_name, technologies, features, status, timeline, role, display_order
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+        icon_name, technologies, features, status, timeline, role, website_url, github_url, display_order
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
       RETURNING id
     `, [
       project_number, title, category, year, description, full_description,
       icon_name, JSON.stringify(technologies), JSON.stringify(features),
-      status || 'In Production', timeline || '6 months', role || 'Lead Developer', display_order
+      status || 'In Production', timeline || '6 months', role || 'Lead Developer',
+      website_url || null, github_url || null, display_order
     ]);
 
     const projectId = result.rows[0].id;
@@ -66,9 +69,9 @@ async function createProject(req, res) {
       for (let i = 0; i < screenshots.length; i++) {
         const screenshot = screenshots[i];
         await pool.query(`
-          INSERT INTO project_screenshots (project_id, screenshot_url, caption, display_order)
-          VALUES ($1, $2, $3, $4)
-        `, [projectId, screenshot.screenshot_url, screenshot.caption, i + 1]);
+          INSERT INTO project_screenshots (project_id, screenshot_url, caption, size, display_order)
+          VALUES ($1, $2, $3, $4, $5)
+        `, [projectId, screenshot.screenshot_url, screenshot.caption, screenshot.size || 'large', i + 1]);
       }
     }
 

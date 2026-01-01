@@ -42,6 +42,8 @@ async function updateProject(req, res) {
       status,
       timeline,
       role,
+      website_url,
+      github_url,
       screenshots
     } = req.body;
 
@@ -53,12 +55,12 @@ async function updateProject(req, res) {
           year = $4, description = $5, full_description = $6, 
           icon_name = $7, technologies = $8, 
           features = $9, status = $10, timeline = $11, 
-          role = $12, updated_at = NOW()
-      WHERE id = $13
+          role = $12, website_url = $13, github_url = $14, updated_at = NOW()
+      WHERE id = $15
     `, [
       project_number, title, category, year, description, full_description,
       icon_name, JSON.stringify(technologies), JSON.stringify(features),
-      status, timeline, role, id
+      status, timeline, role, website_url || null, github_url || null, id
     ]);
 
     // Delete existing screenshots
@@ -69,9 +71,9 @@ async function updateProject(req, res) {
       for (let i = 0; i < screenshots.length; i++) {
         const screenshot = screenshots[i];
         await pool.query(`
-          INSERT INTO project_screenshots (project_id, screenshot_url, caption, display_order)
-          VALUES ($1, $2, $3, $4)
-        `, [id, screenshot.screenshot_url, screenshot.caption, i + 1]);
+          INSERT INTO project_screenshots (project_id, screenshot_url, caption, size, display_order)
+          VALUES ($1, $2, $3, $4, $5)
+        `, [id, screenshot.screenshot_url, screenshot.caption, screenshot.size || 'large', i + 1]);
       }
     }
 
