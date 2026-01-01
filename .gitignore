@@ -1,9 +1,54 @@
+# Dependencies
 node_modules/
+package-lock.json
+
+# Database files
 portfolio.db
-*.log
-.DS_Store
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables
 .env
-.vercel
+.env.local
 .env*.local
+.env.production
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Vercel
+.vercel
+
+# Uploads (keep directory structure)
 public/uploads/*
 !public/uploads/.gitkeep
+
+# Build outputs
+dist/
+build/
+*.map
+
+# Temporary files
+tmp/
+temp/
+.cache/

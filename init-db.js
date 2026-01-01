@@ -75,7 +75,7 @@ async function initializeDatabase() {
   db.run(`
     INSERT OR REPLACE INTO hero (id, title, subtitle, description)
     VALUES (1, ?, ?, ?)
-  `, ['Whittfield\nHolmes', 'Developer • Creator • Experimentalist', 'Developer and creator specializing in behavioral analytics, spatial computing, and experimental interfaces.']);
+  `, ['Your\nName', 'Your Title • Your Role', 'A brief description of who you are and what you do.']);
 
   // Insert default about content
   db.run(`
@@ -83,18 +83,18 @@ async function initializeDatabase() {
     VALUES (1, ?, ?, ?, ?, ?, ?)
   `, [
     'About',
-    'Developer • Creator • Experimentalist',
-    'I build tools that reveal patterns in human behavior, creating interfaces that feel more like conversations than transactions.',
-    'Every project is an experiment. I push boundaries between analytics and experience, making the invisible visible through thoughtful design.',
-    'Building Intently, exploring the intersection of AI and user behavior, and crafting experimental web experiences.',
-    JSON.stringify(['Behavioral Analytics', 'Spatial Computing', 'Full-Stack Development', '3D Interfaces', 'Data Visualization'])
+    'Your Title • Your Role',
+    'Your philosophy and approach to your work. What drives you and how you think about your craft.',
+    'Describe your methodology and how you approach projects. What makes your process unique.',
+    'What you are currently working on or exploring. Keep this updated with your latest interests.',
+    JSON.stringify(['Skill 1', 'Skill 2', 'Skill 3', 'Skill 4', 'Skill 5'])
   ]);
 
   // Insert default contact content
   db.run(`
     INSERT OR REPLACE INTO contact (id, title, subtitle, email)
     VALUES (1, ?, ?, ?)
-  `, ['Communication Protocols', 'Select your preferred method', 'hello@whittfieldholmes.com']);
+  `, ['Get In Touch', 'Select your preferred method', 'your.email@example.com']);
 
   console.log('✅ Default content inserted');
 

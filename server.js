@@ -15,7 +15,7 @@ app.use(bodyParser.json());
 
 // Session configuration
 app.use(session({
-  secret: 'your-secret-key-change-this-in-production',
+  secret: process.env.SESSION_SECRET || process.env.JWT_SECRET || 'your-secret-key-change-this-in-production',
   resave: false,
   saveUninitialized: false,
   cookie: {
